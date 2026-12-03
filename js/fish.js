@@ -14,11 +14,22 @@
 
 const TAU = Math.PI * 2;
 const N = 14;
+const MAX_CANVAS_PIXELS = 4_000_000;
+const MAX_CANVAS_EDGE = 4096;
+const SCHOOL_POSES = 12;
+const SCHOOL_FRAME_WIDTH = 112;
+const SCHOOL_FRAME_HEIGHT = 48;
+const SCHOOL_FORMATION = [
+  { delay: 0, lane: -.2, size: 1, opacity: .93 },
+  { delay: .33, lane: .48, size: .76, opacity: .77 },
+  { delay: .61, lane: -.62, size: .84, opacity: .84 },
+  { delay: .89, lane: .14, size: .64, opacity: .64 },
+];
 
 /* ---------------- drawing ---------------- */
 
 function widthAt(u, L) {
-  return L * (.066 + .154 * Math.sin(Math.PI * Math.pow(u, .64))) * (1 - .64 * u * u);
+  return L * (.074 + .179 * Math.sin(Math.PI * Math.pow(u, .62))) * (1 - .7 * u * u);
 }
 
 function smooth(ctx, pts) {
@@ -78,10 +89,10 @@ function fin(ctx, root, angle, scaleX, scaleY, { length, lift, breadth, tint = 1
   ctx.scale(scaleX, scaleY);
   ctx.globalAlpha *= tint;
   const edge = ctx.createLinearGradient(0, 0, length, lift * 0.8);
-  edge.addColorStop(0, "rgba(130,47,22,.95)");
-  edge.addColorStop(.28, "rgba(225,101,36,.88)");
-  edge.addColorStop(.72, "rgba(248,163,95,.64)");
-  edge.addColorStop(1, "rgba(218,220,191,.26)");
+  edge.addColorStop(0, "rgba(154,49,22,.97)");
+  edge.addColorStop(.28, "rgba(233,113,50,.91)");
+  edge.addColorStop(.68, "rgba(255,179,120,.66)");
+  edge.addColorStop(1, "rgba(255,224,176,.22)");
   ctx.fillStyle = edge;
   ctx.beginPath();
   ctx.moveTo(0, -breadth * .1);
@@ -90,7 +101,7 @@ function fin(ctx, root, angle, scaleX, scaleY, { length, lift, breadth, tint = 1
   ctx.bezierCurveTo(length * .48, lift + breadth * .62, length * .24, breadth * .39, 0, breadth * .12);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,199,143,.34)";
+  ctx.strokeStyle = "rgba(255,215,171,.51)";
   ctx.lineWidth = .005;
   ctx.stroke();
   ctx.save();
@@ -110,21 +121,27 @@ function fin(ctx, root, angle, scaleX, scaleY, { length, lift, breadth, tint = 1
 }
 
 function scales(ctx, frames, L) {
-  const rows = 5;
+  const rows = 7;
   ctx.beginPath();
-  for (let k = 0; k < 11; k++) {
+  for (let k = 0; k < 13; k++) {
     for (let row = 0; row < rows; row++) {
-      const u = .26 + k * .055 + (row % 2) * .022;
+      const u = .25 + k * .046 + (row % 2) * .023;
       const f = frames(u);
       const w = widthAt(u, L);
-      const across = (row - (rows - 1) / 2) * w * .36;
-      const r = w * .18;
+      const across = (row - (rows - 1) / 2) * w * .27;
+      const r = w * .135;
       ctx.moveTo(...at(f, 0, across - r));
       ctx.quadraticCurveTo(...at(f, -r * 1.85, across), ...at(f, 0, across + r));
     }
   }
-  ctx.lineWidth = Math.max(.42, L * .0045);
-  ctx.strokeStyle = "rgba(88,33,20,.28)";
+  const shine = frames(.42);
+  const sheen = ctx.createLinearGradient(...at(shine, 0, -L * .23), ...at(shine, 0, L * .23));
+  sheen.addColorStop(0, "rgba(83,37,29,.31)");
+  sheen.addColorStop(.32, "rgba(255,220,155,.58)");
+  sheen.addColorStop(.54, "rgba(255,214,145,.28)");
+  sheen.addColorStop(1, "rgba(74,39,42,.42)");
+  ctx.lineWidth = Math.max(.46, L * .004);
+  ctx.strokeStyle = sheen;
   ctx.stroke();
 }
 
@@ -154,8 +171,7 @@ function pectoral(ctx, shoulder, angle, L, side, paddle, tint) {
     L, -side * L * (.76 + paddle * .19), { length: .32, lift: .054, breadth: .16, tint, rays: 5 });
 }
 
-// bank: its sign is which flank faces the viewer (chosen so the back stays up), its size how
-// side-on the fish is (1 = profile, 0 = face-on, both eyes showing).
+// bank: the sign sets which flank faces the viewer, and the magnitude sets how side-on it is.
 export function drawFish(ctx, spine, L, phase, bankIn) {
   const frame = (u) => fishFrame(spine, u);
   const head = frame(0), shoulder = frame(.25), tail = frame(1);
@@ -171,9 +187,9 @@ export function drawFish(ctx, spine, L, phase, bankIn) {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   fin(ctx, at(tail, L * .02, 0), tailAngle - .17, L, -fan,
-    { length: .66, lift: .22, breadth: .34, tint: .8, rays: 7 });
+    { length: .7, lift: .25, breadth: .34, tint: .8, rays: 9 });
   fin(ctx, at(tail, L * .02, 0), tailAngle + .17, L * (.97 + .05 * beat), fan,
-    { length: .69, lift: .21, breadth: .38, rays: 8 });
+    { length: .72, lift: .23, breadth: .38, rays: 10 });
 
   const paddle = Math.sin(phase * 1.25);
   for (const side of [-1, 1]) pectoral(ctx, shoulder, angle, L, side, paddle, .62 * (1 - side * bank) / 2);
@@ -198,12 +214,14 @@ export function drawFish(ctx, spine, L, phase, bankIn) {
   smooth(ctx, left.reverse());
   ctx.closePath();
   const mid = frame(.37);
-  const light = ctx.createLinearGradient(...at(mid, 0, -L * .24), ...at(mid, 0, L * .24));
-  light.addColorStop(0, "#65301f");
-  light.addColorStop(.23, "#be4c22");
-  light.addColorStop(.5, "#f69a37");
-  light.addColorStop(.77, "#be4c22");
-  light.addColorStop(1, "#65301f");
+  const flank = bank < 0 ? -1 : 1;
+  const light = ctx.createLinearGradient(...at(mid, 0, -L * .27), ...at(mid, 0, L * .27));
+  const highlight = .5 + bank * .2;
+  light.addColorStop(0, "#7b321e");
+  light.addColorStop(highlight - .24, "#d36a2c");
+  light.addColorStop(highlight, "#ffc474");
+  light.addColorStop(highlight + .24, "#de7937");
+  light.addColorStop(1, "#7b321e");
   ctx.fillStyle = light;
   ctx.fill();
   ctx.strokeStyle = "rgba(79,32,23,.8)";
@@ -214,8 +232,8 @@ export function drawFish(ctx, spine, L, phase, bankIn) {
   ctx.clip();
   // The broad key and cool backscatter stay in water space as the fish turns.
   const key = ctx.createRadialGradient(shoulder.x - L * .09, shoulder.y - L * .13, L * .012, shoulder.x, shoulder.y - L * .01, L * .48);
-  key.addColorStop(0, "rgba(255,231,155,.9)");
-  key.addColorStop(.24, "rgba(255,191,99,.6)");
+  key.addColorStop(0, "rgba(255,239,191,.96)");
+  key.addColorStop(.24, "rgba(255,195,106,.66)");
   key.addColorStop(.66, "rgba(255,139,53,.15)");
   key.addColorStop(1, "rgba(255,128,42,0)");
   ctx.fillStyle = key;
@@ -229,7 +247,7 @@ export function drawFish(ctx, spine, L, phase, bankIn) {
   scales(ctx, frame, L);
   ctx.restore();
 
-  const gill = frame(.206), gillSide = bank < 0 ? -1 : 1;
+  const gill = frame(.206), gillSide = flank;
   const gillBeat = Math.sin(phase * .72) * L * .009;
   ctx.save();
   ctx.globalAlpha *= Math.min(1, roll * 2.3);
@@ -276,30 +294,167 @@ export function drawStillFish(ctx, x, y, angle, L, bend = 0.6) {
   drawFish(ctx, spineFrom(trail, L, 1.2, 1), L, 1.2);
 }
 
+/* ---------------- schooling fish ---------------- */
+
+// Build one strip of swim poses. The school only copies pixels during animation.
+function makeSchoolSprites() {
+  const sprites = document.createElement("canvas");
+  sprites.width = SCHOOL_POSES * SCHOOL_FRAME_WIDTH;
+  sprites.height = SCHOOL_FRAME_HEIGHT;
+  const ctx = sprites.getContext("2d");
+  if (!ctx) return null;
+
+  const body = ctx.createLinearGradient(0, -13, 0, 13);
+  body.addColorStop(0, "#4c635d");
+  body.addColorStop(.33, "#96806b");
+  body.addColorStop(.58, "#efd2a0");
+  body.addColorStop(.77, "#a68e7a");
+  body.addColorStop(1, "#5f6b63");
+
+  for (let pose = 0; pose < SCHOOL_POSES; pose++) {
+    const beat = (pose / SCHOOL_POSES) * TAU;
+    const bend = Math.sin(beat);
+    const tailY = bend * 6;
+    const tailTip = -45 + 8 * (1 - Math.abs(Math.cos(beat)));
+    ctx.save();
+    ctx.translate((pose + .5) * SCHOOL_FRAME_WIDTH, SCHOOL_FRAME_HEIGHT / 2);
+
+    ctx.fillStyle = "rgba(199,154,113,.55)";
+    ctx.beginPath();
+    ctx.moveTo(-26, tailY);
+    ctx.quadraticCurveTo(-33, tailY - 2, tailTip, tailY - 13);
+    ctx.quadraticCurveTo(tailTip + 4, tailY - 3, tailTip + 8, tailY);
+    ctx.quadraticCurveTo(tailTip + 3, tailY + 5, tailTip + 1, tailY + 12);
+    ctx.quadraticCurveTo(-33, tailY + 4, -26, tailY);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(13, -7);
+    ctx.quadraticCurveTo(1, -20, -8, -16);
+    ctx.lineTo(-6, -7);
+    ctx.moveTo(8, 7);
+    ctx.quadraticCurveTo(0, 18, -8, 15);
+    ctx.lineTo(-5, 7);
+    ctx.fill();
+
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.moveTo(34, 0);
+    ctx.bezierCurveTo(23, -13, 5, -13, -12, -7 + bend * 2);
+    ctx.quadraticCurveTo(-22, -4 + bend * 4, -29, tailY - 2);
+    ctx.lineTo(-29, tailY + 2);
+    ctx.quadraticCurveTo(-20, 5 + bend * 3, -10, 8 + bend * 2);
+    ctx.bezierCurveTo(5, 13, 25, 12, 34, 0);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255,235,190,.64)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(24, -1);
+    ctx.quadraticCurveTo(6, 3, -24, tailY + 1);
+    ctx.stroke();
+    ctx.fillStyle = "#1d2a2c";
+    ctx.beginPath();
+    ctx.arc(24, -2, 2.6, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+  return sprites;
+}
+
+function drawSchool(surface, sprites, water, time, narrow) {
+  const width = water.right - water.left;
+  const height = water.bottom - water.top;
+  const length = Math.min(narrow ? 32 : 49, width * .24, height * .6);
+  if (length < 15) return;
+
+  const ctx = surface.ctx;
+  const cx = (water.left + water.right) / 2;
+  const cy = (water.top + water.bottom) / 2;
+  const travelX = width / 2 - length * .68;
+  const travelY = Math.min(height * .14, length * .34);
+  const count = narrow ? 2 : SCHOOL_FORMATION.length;
+  for (let i = 0; i < count; i++) {
+    const fish = SCHOOL_FORMATION[i];
+    const angle = time * .48 + .34 - fish.delay;
+    const velocity = Math.cos(angle);
+    const x = cx + Math.sin(angle) * travelX;
+    const y = cy + Math.cos(angle) * travelY + fish.lane * length * .58;
+    const bank = velocity / Math.hypot(velocity, .25);
+    const heading = Math.atan2(-Math.sin(angle) * travelY, travelX) * bank;
+    const size = length * fish.size;
+    const finBeat = time * (7.4 + i * .22) + i * 1.4;
+    const pose = Math.floor((finBeat % TAU) * SCHOOL_POSES / TAU);
+    const frameHeight = size * SCHOOL_FRAME_HEIGHT / SCHOOL_FRAME_WIDTH;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(heading);
+    ctx.scale(bank, 1);
+    ctx.globalAlpha = fish.opacity;
+    ctx.drawImage(sprites, pose * SCHOOL_FRAME_WIDTH, 0, SCHOOL_FRAME_WIDTH, SCHOOL_FRAME_HEIGHT,
+      -size / 2, -frameHeight / 2, size, frameHeight);
+    ctx.restore();
+    // Leave room for the rotation and antialiasing when clearing the previous pose.
+    const radius = Math.hypot(size, frameHeight) / 2 + 2;
+    surface.dirty.push([x - radius, y - radius, x + radius, y + radius]);
+  }
+}
+
 /* ---------------- the companion ---------------- */
 
 export function createFish({ back, front, heroCopy, reduce = false }) {
   const still = reduce;
-  const ctxB = back.getContext("2d"), ctxF = front.getContext("2d");
-  let VW = 0, VH = 0, dpr = 1, L = 110;
+  const surfaces = [back, front].flatMap((canvas) => {
+    const ctx = canvas.getContext("2d");
+    return ctx ? [{ canvas, ctx, dirty: [] }] : [];
+  });
+  if (!surfaces.length) return null;
+  const background = surfaces[0], foreground = surfaces[surfaces.length - 1];
+  const sprites = makeSchoolSprites();
+  let VW = 0, VH = 0, pixelWidth = 0, pixelHeight = 0, L = 110;
   // state
   let x = 0, y = 0, heading = 0, speed = 0, phase = 0, clock = 0, last = 0;
-  let turnBank = 0, lastCanvas = null;
+  let turnBank = 0, schoolTime = 0;
   // depth: z 0 (far, behind the page) .. 1 (near); bankS rolls smoothly between flanks
   let z = 0.5, vz = 0, bankSign = 1, bankS = 0.9, sideAmt = 1;
   let trail = [], mode = "wander", target = null, lookUntil = 0, seekUntil = 0, layer = "back", raf = 0;
   let pending = null, pendingUntil = 0; // a destination heading waiting to scroll into view
   let restTimer = 0;
   let reside = false; // stay beside a selected tank object until something else is picked
+  let blowFor = null, blowUntil = 0; const bubbles = []; // a few bubbles once it reaches a button
+  const hero = heroCopy.closest(".hero") || heroCopy;
+  const wrap = heroCopy.closest(".wrap");
   const tank = document.getElementById("tank");
   let size = 1, sizeGoal = 1; // the fish shrinks to fit the side lane
   let loopT = 0.4, scrollV = 0, lastScroll = scrollY, lastScrollT = performance.now();
 
   function resize() {
-    VW = document.documentElement.clientWidth; VH = innerHeight;
-    dpr = Math.min(devicePixelRatio || 1, VW < 720 ? 1.5 : 2);
-    for (const cv of [back, front]) { cv.width = Math.round(VW * dpr); cv.height = Math.round(VH * dpr); }
-    ctxB.setTransform(dpr, 0, 0, dpr, 0, 0); ctxF.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Size the backing stores from the fixed layers' CSS box. On mobile the
+    // browser chrome can change that box independently of the layout viewport.
+    const rect = foreground.canvas.getBoundingClientRect();
+    const width = Math.max(1, rect.width || document.documentElement.clientWidth);
+    const height = Math.max(1, rect.height || innerHeight);
+    const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(MAX_CANVAS_PIXELS / (width * height)),
+      MAX_CANVAS_EDGE / width, MAX_CANVAS_EDGE / height);
+    const nextWidth = Math.max(1, Math.floor(width * dpr));
+    const nextHeight = Math.max(1, Math.floor(height * dpr));
+    if (width === VW && height === VH && nextWidth === pixelWidth && nextHeight === pixelHeight) return;
+
+    // Keep the head and its trail together when the viewport rotates or resizes.
+    if (trail.length) {
+      const dx = Math.max(0, Math.min(width, x * width / VW)) - x;
+      const dy = Math.max(0, Math.min(height, y * height / VH)) - y;
+      x += dx;
+      y += dy;
+      trail = trail.map(([px, py]) => [px + dx, py + dy]);
+    }
+    VW = width; VH = height; pixelWidth = nextWidth; pixelHeight = nextHeight;
+    for (const { canvas, ctx, dirty } of surfaces) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+      ctx.setTransform(pixelWidth / VW, 0, 0, pixelHeight / VH, 0, 0);
+      dirty.length = 0;
+    }
     L = Math.max(110, Math.min(200, VW * 0.13)); // one constant, generous size
   }
 
@@ -311,18 +466,25 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
     if (inHero) {
       const cx = wide ? c.left + c.width * 0.92 : c.left + c.width * 0.5;
       const A = wide ? Math.min(c.width * 0.78, VW - cx - L * 1.4) : Math.min(c.width * 0.46, VW * .5 - L * .74);
-      return { inHero, cx, cy: c.top + c.height * 0.52, A, B: Math.min(c.height * 0.42, VH * 0.4) / 0.3536, split: wide ? cx + L * 0.2 : Infinity };
+      const cy = c.top + c.height * 0.52;
+      const water = wide
+        ? { left: c.right + 22, right: VW - 18, top: Math.max(52, cy + 28), bottom: Math.min(c.bottom + 38, VH - 14) }
+        : { left: c.left, right: c.right, top: c.bottom + 12, bottom: Math.min(hero.getBoundingClientRect().bottom - 10, VH - 10) };
+      return { inHero, cx, cy, A, B: Math.min(c.height * 0.42, VH * 0.4) / 0.3536,
+        split: wide ? cx + L * 0.2 : Infinity, water };
     }
     // The skills tank: when it fills the middle of the screen, swim inside it.
     const tk = tank && tank.getBoundingClientRect();
     if (tk && tk.top < VH * 0.6 && tk.bottom > VH * 0.4) {
       const clearance = Math.max(tk.width * .12, tk.width * .5 - L * .76);
-      return { inHero, inTank: true, cx: tk.left + tk.width / 2, cy: tk.top + tk.height * 0.34, A: Math.min(tk.width * .36, clearance), B: (tk.height * 0.2) / 0.3536, front: true, split: Infinity };
+      const water = { left: tk.left + 12, right: tk.right - 12,
+        top: Math.max(tk.top + 12, 52), bottom: Math.min(tk.top + tk.height * .38, VH - 12) };
+      return { inHero, inTank: true, cx: tk.left + tk.width / 2, cy: tk.top + tk.height * 0.34,
+        A: Math.min(tk.width * .36, clearance), B: (tk.height * 0.2) / 0.3536, front: true, split: Infinity, water };
     }
     // Past the hero: an upright figure-eight in the empty margin right of the content,
     // drawn in front so it stays visible. When that margin is too narrow (tablets,
     // phones) it swims the same lane behind the page instead.
-    const wrap = heroCopy.closest(".wrap");
     const contentRight = wrap.getBoundingClientRect().right - parseFloat(getComputedStyle(wrap).paddingRight);
     const lane = VW - contentRight;
     const open = lane >= L * 0.55;
@@ -342,20 +504,27 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const inTank = tank && tank.contains(el);
     // inside the tank the fish is smaller and keeps to the water around the object
-    const B = inTank ? tank.getBoundingClientRect() : { left: 0, top: 0, right: VW, bottom: VH };
-    const Ls = L, gap = Ls * 0.95, pad = Ls * 0.6;
-    const clampX = (v) => Math.max(B.left + pad, Math.min(B.right - pad, v)), clampY = (v) => Math.max(B.top + pad, Math.min(B.bottom - pad, v));
+    const viewport = { left: 0, top: 0, right: VW, bottom: VH };
+    const tankBox = inTank ? tank.getBoundingClientRect() : viewport;
+    const B = { left: Math.max(0, Math.min(VW, tankBox.left)), top: Math.max(0, Math.min(VH, tankBox.top)),
+      right: Math.min(VW, Math.max(0, tankBox.right)), bottom: Math.min(VH, Math.max(0, tankBox.bottom)) };
+    const gap = L * .95;
+    const padX = Math.max(0, Math.min(L * .6, (B.right - B.left) / 2));
+    const padY = Math.max(0, Math.min(L * .6, (B.bottom - B.top) / 2));
+    const clampX = (v) => Math.max(B.left + padX, Math.min(B.right - padX, v));
+    const clampY = (v) => Math.max(B.top + padY, Math.min(B.bottom - padY, v));
     const sides = [
       { room: B.right - r.right, stand: [r.right + gap, cy] },
       { room: r.left - B.left, stand: [r.left - gap, cy] },
       { room: (B.bottom - r.bottom) * (inTank ? 0.5 : 1.15), stand: [cx, r.bottom + gap] }, // not into the sand
       { room: (r.top - B.top) * (inTank ? 0.9 : 1.15), stand: [cx, r.top - gap] },
     ].sort((a, b) => b.room - a.room);
-    const onScreen = r.bottom > 0 && r.top < VH && r.right > 0 && r.left < VW;
+    const onScreen = B.right > B.left && B.bottom > B.top &&
+      r.bottom > B.top && r.top < B.bottom && r.right > B.left && r.left < B.right;
     return { rect: r, onScreen, stand: [clampX(sides[0].stand[0]), clampY(sides[0].stand[1])], look: [cx, cy] };
   }
 
-  function step(dt, now) {
+  function step(dt, now, scene) {
     clock += dt;
     // scroll velocity (px/s), smoothed and decaying
     scrollV *= Math.pow(0.04, dt);
@@ -401,7 +570,7 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
         if (now > lookUntil || !a.onScreen) mode = "wander";
       }
     } else {
-      const f = loopFrame();
+      const f = scene;
       // advance the loop at about the fish's cruising pace, then chase a point just ahead
       const p0 = lemni(f, loopT), p1 = lemni(f, loopT + 0.01);
       const ds = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 0.01 || 1;
@@ -442,7 +611,7 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
 
     // Depth (z): it comes close when it has something's attention, weaves behind the copy
     // and out in front of it in the hero, and drifts nearer and farther elsewhere.
-    const f = mode === "wander" ? loopFrame() : null;
+    const f = scene;
     const zGoal = mode !== "wander" ? 0.85
       : f.inHero ? (x > f.split ? 0.92 : 0.2)
       : f.inTank ? 0.5 + 0.38 * Math.sin(clock * 0.33)
@@ -456,23 +625,76 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
     if (Math.abs(cx) > 0.2) bankSign = cx >= 0 ? 1 : -1; // hysteresis: no flip-flop when swimming vertically
     bankS += (bankSign * sideAmt - bankS) * Math.min(1, dt * 3.5); // rolls through when it reverses
     layer = mode !== "wander" ? "front" : f.inHero ? (z > 0.55 ? "front" : "back") : (f.front ? "front" : "back");
+    if (blowFor) {
+      if (now > blowUntil || target !== blowFor) blowFor = null;
+      else if (mode === "look") { blowFor = null; for (let k = 0; k < 3; k++) bubbles.push({ x: x + Math.cos(heading) * L * .08, y: y - L * .02, r: L * (.022 + k * .009), age: -k * .22, life: 1.5, drift: (k - 1) * .6 }); }
+    }
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i]; b.age += dt;
+      if (b.age > 0) { b.y -= L * (.55 + b.age * .4) * dt; b.x += Math.sin(b.age * 7 + b.drift) * L * .12 * dt; }
+      if (b.age > b.life) bubbles.splice(i, 1);
+    }
     return wave;
   }
 
-  function render(wave) {
-    const canvas = layer === "front" ? ctxF : ctxB;
-    if (lastCanvas && lastCanvas !== canvas) lastCanvas.clearRect(0, 0, VW, VH);
-    canvas.clearRect(0, 0, VW, VH);
-    lastCanvas = canvas;
+  function render(wave, scene, dt = 0) {
+    // Clear old silhouettes on both layers so a fish can cross between them
+    // without leaving a ghost or clearing the entire viewport.
+    for (const { ctx, dirty } of surfaces) {
+      for (const [left, top, right, bottom] of dirty) {
+        const x0 = Math.floor(left), y0 = Math.floor(top);
+        ctx.clearRect(x0, y0, Math.ceil(right) - x0, Math.ceil(bottom) - y0);
+      }
+      dirty.length = 0;
+    }
+    if (sprites && scene.water) {
+      schoolTime += dt;
+      const restOffset = still && scene.inHero && scene.split === Infinity ? 1.15 : 0;
+      drawSchool(scene.inTank ? foreground : background, sprites, scene.water, schoolTime + restOffset, VW < 720);
+    }
+
     if (trail.length < 2) return;
-    const Ld = L, Ls = L; // constant size: depth only decides behind or in front
-    drawFish(canvas, spineFrom(trail, Ls, phase, wave), Ld, phase, bankS);
+    const { ctx: canvas, dirty } = layer === "front" ? foreground : background;
+    const spine = spineFrom(trail, L, phase, wave);
+    let left = x, top = y, right = x, bottom = y;
+    for (const [px, py] of spine) {
+      left = Math.min(left, px); right = Math.max(right, px);
+      top = Math.min(top, py); bottom = Math.max(bottom, py);
+    }
+    const finRoom = L * .94 + 2;
+    dirty.push([left - finRoom, top - finRoom, right + finRoom, bottom + finRoom]);
+    // The narrow hero has no side lane. Keep the lead's silhouette quiet behind the bio.
+    canvas.save();
+    if (scene.inHero && scene.split === Infinity && layer === "back") {
+      const clearance = y - scene.water.top;
+      canvas.globalAlpha *= Math.max(.64, Math.min(1, .64 + clearance * .014));
+    }
+    drawFish(canvas, spine, L, phase, bankS);
+    canvas.restore();
+
+    if (bubbles.length) {
+      canvas.save();
+      for (const b of bubbles) {
+        if (b.age <= 0) continue;
+        const k = b.age / b.life, a = k < .15 ? k / .15 : 1 - Math.max(0, (k - .6) / .4);
+        const radius = b.r * (1 + k * .35);
+        canvas.globalAlpha = a * .85;
+        canvas.lineWidth = 1.3; canvas.strokeStyle = "#cfe9ff";
+        canvas.beginPath(); canvas.arc(b.x, b.y, radius, 0, TAU); canvas.stroke();
+        canvas.globalAlpha = a * .6; canvas.fillStyle = "#ffffff";
+        canvas.beginPath(); canvas.arc(b.x - b.r * .35, b.y - b.r * .35, b.r * .22, 0, TAU); canvas.fill();
+        const pad = radius + 2;
+        dirty.push([b.x - pad, b.y - pad, b.x + pad, b.y + pad]);
+      }
+      canvas.restore();
+    }
   }
 
   function frame(ts) {
     const dt = Math.min((ts - (last || ts)) / 1000, 0.05); last = ts;
-    const wave = step(dt, ts);
-    render(wave);
+    const scene = loopFrame();
+    const wave = step(dt, ts, scene);
+    render(wave, scene, dt);
     raf = requestAnimationFrame(frame);
   }
   const start = () => { if (still || raf || document.hidden) return; last = 0; raf = requestAnimationFrame(frame); };
@@ -488,7 +710,7 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
       return;
     }
     const el = e.target.closest("a, button");
-    if (!el) return;
+    if (!el || el.hasAttribute("data-fish-ignore")) return;
     reside = false;
     const hash = el.getAttribute("href");
     const now = performance.now();
@@ -507,24 +729,37 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
     scrollV = scrollV * 0.6 + (dy / dtS) * 0.4;
     lastScroll = scrollY; lastScrollT = now;
   }, { passive: true });
-  addEventListener("resize", () => { resize(); if (still) restPose(); });
+  const onResize = () => { resize(); if (still) restPose(); };
+  addEventListener("resize", onResize);
+  window.visualViewport?.addEventListener("resize", onResize);
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
 
   // A straight-bodied pose at (px, py) heading `ang`, drawn once.
-  function pose(px, py, ang, front, scale = 1) {
+  function pose(px, py, ang, front, scale, scene) {
     x = px; y = py; heading = ang; turnBank = 0; trail = [];
+    bankSign = Math.cos(ang) < 0 ? -1 : 1;
+    bankS = bankSign * .9;
     for (let k = 0; k < 60; k++) trail.push([x - Math.cos(ang) * k * 4, y - Math.sin(ang) * k * 4]);
     layer = front ? "front" : "back"; size = sizeGoal = scale;
-    render(0.4);
+    render(0.4, scene);
   }
   function restPose() {
     const f = loopFrame(), t = f.inHero && f.split === Infinity ? .99 : .15;
+    if (f.inHero && f.split === Infinity && f.water.bottom - f.water.top >= 42) {
+      const px = f.water.left + (f.water.right - f.water.left) * .53;
+      const py = (f.water.top + f.water.bottom) / 2;
+      pose(px, py, 0, false, 1, f);
+      return;
+    }
     const p = lemni(f, t), q = lemni(f, t + .15);
-    pose(p[0], p[1], Math.atan2(q[1] - p[1], q[0] - p[0]), f.inHero ? p[0] > f.split : f.front, f.inTank || f.upright ? .62 : 1);
+    pose(p[0], p[1], Math.atan2(q[1] - p[1], q[0] - p[0]), f.inHero ? p[0] > f.split : f.front, f.inTank || f.upright ? .62 : 1, f);
   }
   function placeBeside(el) {
     const a = aimPoint(el);
-    pose(a.stand[0], a.stand[1], Math.atan2(a.look[1] - a.stand[1], a.look[0] - a.stand[0]), true, tank?.contains(el) ? .62 : 1);
+    if (a.onScreen) {
+      pose(a.stand[0], a.stand[1], Math.atan2(a.look[1] - a.stand[1], a.look[0] - a.stand[0]),
+        true, tank?.contains(el) ? .62 : 1, loopFrame());
+    }
   }
 
   resize();
@@ -532,13 +767,17 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
     // Reduced motion: one resting pose, redrawn only when something changes.
     restPose();
     let t; addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(restPose, 160); }, { passive: true });
-    return;
+    return { blow() {} };
   }
   // start on the open-water side of the hero, heading into the loop
   const f0 = loopFrame();
   [x, y] = lemni(f0, loopT);
   const ahead = lemni(f0, loopT + 0.05);
   heading = Math.atan2(ahead[1] - y, ahead[0] - x);
+  bankSign = Math.cos(heading) < 0 ? -1 : 1;
+  bankS = bankSign * .9;
   for (let k = 0; k < 40; k++) trail.push([x - Math.cos(heading) * k * 4, y - Math.sin(heading) * k * 4]);
   start();
+  // After a successful copy: once it has swum to the button, a few bubbles.
+  return { blow(el) { blowFor = el; blowUntil = performance.now() + 3000; if (mode === "look" && target === el) { mode = "seek"; seekUntil = performance.now() + 1500; } } };
 }

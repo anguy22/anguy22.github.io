@@ -29,6 +29,15 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 Signature (updated 2026-11-24): a goldfish companion swims through the hero copy (behind text, in front in open water), follows scroll in the right margin, and darts to any clicked control to look at it. A skills aquarium holds one symbolic object per skill (eel, database coral, sunken knight, kelp bar chart, ...) at varied sizes and depths; selecting one spotlights it, fills a brushed-steel placard, and the goldfish swims over to stay beside it. Motion grammar: name stroke draws once on load (~4s total); the fish steers with a limited turn rate and eased speed; under reduced motion the fish rests in one pose. No pause control, by Andrew's decision.
 
+## Dive layer (2026-12-03)
+
+The page reads as a dive. Hero: a still sea gradient with grain blooms in (0.6 s), then WebGL caustics (js/water.js, own shader, half resolution, paused off screen, one still frame under reduced motion) fade in over the open water at 1.5 s; both scroll away with the hero. A depth gauge in the left margin (≥1440 px wide; js/gauge.js, 10 m per section) jumps to sections; narrower screens get the same progress as a hairline under the nav. Intro, kicker ("Industrial engineering and statistics at Purdue") and links show at once while the name writes; "Explore skills" is the primary hero action, Copy email secondary.
+Experience: a Gantt chart built from the list's data-start/data-end (js/experience.js); date | role + org | place in fixed columns; the 2027 role carries a dashed "Incoming" badge and a dashed bar; chart and list light each other.
+Skills: selection updates at once, the chosen object's outline flies into the demo window, the demo plays once and holds with Replay (data-fish-ignore). A hand taps the SQL coral until the first touch (sessionStorage). Under 1100 px the skill buttons sit directly above the demo.
+Chess: last numbers cached in localStorage; ratings roll per digit to live values when the section is on screen; slow and failed requests say so (with the cached date).
+Copy email: label blurs to "Copied", the fish swims over and blows three bubbles.
+Greys are one cool temperature (blue-grey) to match the water; no coloured glow shadows.
+
 ## Unresolved
 
 Project images: none exist; projects carry drawn chrome diagrams instead. Dates for the Solar PV and bridge regression projects are unknown and are not shown.

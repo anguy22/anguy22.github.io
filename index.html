@@ -16,11 +16,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=23">
+  <link rel="stylesheet" href="css/site.css?v=25">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="sea" aria-hidden="true"></div>
+<canvas class="water" id="water" aria-hidden="true"></canvas>
 <canvas class="fish-layer fish-back" id="fish-back" aria-hidden="true"></canvas>
 <canvas class="fish-layer fish-front" id="fish-front" aria-hidden="true"></canvas>
 
@@ -35,6 +37,17 @@
   </div>
 </header>
 
+<!-- Depth gauge: scroll position as depth below the surface. A pointer shortcut;
+     keyboard and screen-reader users have the same links in the top nav. -->
+<div class="gauge" id="gauge" aria-hidden="true">
+  <div class="gauge-track"><span class="gauge-fill"></span><span class="gauge-read num"><span class="gauge-m">0</span> m</span></div>
+  <a href="#top" tabindex="-1" data-label="Surface"></a>
+  <a href="#experience" tabindex="-1" data-label="Experience"></a>
+  <a href="#skills" tabindex="-1" data-label="Skills"></a>
+  <a href="#chess" tabindex="-1" data-label="Chess"></a>
+  <a href="#contact" tabindex="-1" data-label="Contact"></a>
+</div>
+
 <main id="main">
 
   <!-- ===== Hero ===== -->
@@ -47,12 +60,14 @@
         </h1>
 
         <div class="bio" data-rise>
+          <p class="hero-kicker">Industrial engineering and statistics at Purdue</p>
           <p class="bio-lead">Hi there, check out some of my work and experiences!</p>
 
           <p>I want to solve big problems with cool tools. I enjoy working with stochastic models, database architectures, manufacturing processes, and data analytics. I&rsquo;m always looking to learn from others in any field, and I find joy in the passions of the people I meet. Please reach out!</p>
 
           <div class="actions">
-            <button class="btn btn-primary" type="button" data-copy-email>Copy email</button>
+            <a class="btn btn-primary" href="#skills">Explore skills</a>
+            <button class="btn btn-ghost" type="button" data-copy-email>Copy email</button>
             <a class="icon-btn" href="https://www.linkedin.com/in/andrew-nguyen-91b88327a/" aria-label="LinkedIn" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
             </a>
@@ -76,26 +91,32 @@
 
       <div class="xp-grid">
       <div>
+      <div class="gantt" id="gantt" aria-hidden="true"></div>
       <ol class="xp" id="xp-list">
-        <li class="xp-item">
-          <div class="xp-head"><h3>Industrial Engineering Intern, R&amp;D Budgeting</h3><span class="xp-where">Boise, ID</span></div>
-          <p class="xp-org">Micron Technology &middot; May &ndash; Aug 2027</p>
+        <li class="xp-item is-incoming" data-start="2027-05" data-end="2027-08" data-short="Micron">
+          <p class="xp-when num">May &ndash; Aug 2027 <span class="badge">Incoming</span></p>
+          <div class="xp-main"><h3>Industrial Engineering Intern, R&amp;D Budgeting</h3><p class="xp-org">Micron Technology</p></div>
+          <p class="xp-where">Boise, ID</p>
         </li>
-        <li class="xp-item">
-          <div class="xp-head"><h3>Industrial Engineering Intern, R&amp;D Strategy &amp; Budgeting</h3><span class="xp-where">Boise, ID</span></div>
-          <p class="xp-org">Micron Technology &middot; May &ndash; Aug 2026</p>
+        <li class="xp-item" data-start="2026-05" data-end="2026-08" data-short="Micron">
+          <p class="xp-when num">May &ndash; Aug 2026</p>
+          <div class="xp-main"><h3>Industrial Engineering Intern, R&amp;D Strategy &amp; Budgeting</h3><p class="xp-org">Micron Technology</p></div>
+          <p class="xp-where">Boise, ID</p>
         </li>
-        <li class="xp-item">
-          <div class="xp-head"><h3>Predictive Data Analyst</h3><span class="xp-where">West Lafayette, IN</span></div>
-          <p class="xp-org">Purdue D1 Women&rsquo;s Soccer &middot; May 2026 &ndash; Present</p>
+        <li class="xp-item" data-start="2026-05" data-short="Soccer">
+          <p class="xp-when num">May 2026 &ndash; Present</p>
+          <div class="xp-main"><h3>Predictive Data Analyst</h3><p class="xp-org">Purdue D1 Women&rsquo;s Soccer</p></div>
+          <p class="xp-where">West Lafayette, IN</p>
         </li>
-        <li class="xp-item">
-          <div class="xp-head"><h3>Student Chairperson</h3><span class="xp-where">Purdue University</span></div>
-          <p class="xp-org">Semiconductor Student Alliance &middot; Aug 2026 &ndash; Present</p>
+        <li class="xp-item" data-start="2026-08" data-short="SSA">
+          <p class="xp-when num">Aug 2026 &ndash; Present</p>
+          <div class="xp-main"><h3>Student Chairperson</h3><p class="xp-org">Semiconductor Student Alliance</p></div>
+          <p class="xp-where">Purdue University</p>
         </li>
-        <li class="xp-item">
-          <div class="xp-head"><h3>Undergraduate Data Science Researcher</h3><span class="xp-where">West Lafayette, IN</span></div>
-          <p class="xp-org">The Data Mine at Purdue &middot; Jan &ndash; May 2026</p>
+        <li class="xp-item" data-start="2026-01" data-end="2026-05" data-short="Data Mine">
+          <p class="xp-when num">Jan &ndash; May 2026</p>
+          <div class="xp-main"><h3>Undergraduate Data Science Researcher</h3><p class="xp-org">The Data Mine at Purdue</p></div>
+          <p class="xp-where">West Lafayette, IN</p>
         </li>
       </ol>
       </div>
@@ -138,7 +159,7 @@
         </ul>
       </div>
       <div class="tank-foot">
-        <div class="demo" id="demo"><div class="demo-bar"><span class="demo-title"></span><span class="demo-file"></span></div><div class="demo-body" aria-hidden="true"></div></div>
+        <div class="demo" id="demo"><div class="demo-bar"><span class="demo-title"></span><span class="demo-meta"><span class="demo-file"></span><button class="demo-replay" type="button" data-fish-ignore hidden>Replay</button></span></div><div class="demo-body" aria-hidden="true"></div></div>
         <ul class="skill-chips" id="skill-chips" aria-label="Skills in the tank"></ul>
       </div>
     </div>
@@ -206,6 +227,6 @@
   </defs>
 </svg>
 
-<script type="module" src="js/site.js?v=23"></script>
+<script type="module" src="js/site.js?v=25"></script>
 </body>
 </html>

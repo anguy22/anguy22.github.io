@@ -1,4 +1,4 @@
-import { createDemoPlayer } from "./demos.js?v=23";
+import { createDemoPlayer } from "./demos.js?v=25";
 
 // The skills tank: an aquarium where each skill is something living or sunk in it.
 // Objects differ in size and depth (a hazy back row, a front row, things floating
@@ -290,6 +290,51 @@ export function initTank({ reduce }) {
     host.innerHTML = `<svg class="tank-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Skills aquarium">${defs()}${scene(L)}${by("back")}${by("front")}${by("float")}</svg>`;
     host.classList.toggle("reduce", reduce);
     mark(selected, false);
+    showHint();
+  }
+
+  // First-visit hint: a hand taps the database coral until the visitor touches
+  // the tank or the skill list, then it is gone for good.
+  let hinted = false;
+  try { hinted = sessionStorage.getItem("anguy.tankHint") === "1"; } catch { /* private mode */ }
+  function showHint() {
+    host.querySelector(".tank-hint")?.remove();
+    if (hinted) return;
+    const [W, H] = layout.view, [x, y, s] = layout.items.sql;
+    const hint = document.createElement("span");
+    hint.className = "tank-hint";
+    hint.setAttribute("aria-hidden", "true");
+    hint.style.left = `${((x + 18 * s) / W) * 100}%`;
+    hint.style.top = `${((y - 92 * s) / H) * 100}%`;
+    hint.innerHTML = `<span class="ring"></span><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V8a1.5 1.5 0 0 1 3 0v2m0-.5a1.5 1.5 0 0 1 3 0V14c0 3.6-2.4 7-6.5 7-2.9 0-4.3-1.3-5.6-3.4L4.2 14.4a1.5 1.5 0 0 1 2.5-1.7L9 15.5V11"/></svg>`;
+    host.append(hint);
+  }
+  function dismissHint() {
+    if (hinted) return;
+    hinted = true;
+    try { sessionStorage.setItem("anguy.tankHint", "1"); } catch { /* private mode */ }
+    const h = host.querySelector(".tank-hint");
+    if (!h) return;
+    if (reduce) { h.remove(); return; }
+    h.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }).finished.then(() => h.remove(), () => h.remove());
+  }
+
+  // The chosen object's outline travels into the demo window, so the two read as
+  // one thing: this object, running.
+  const panel = document.getElementById("demo");
+  function fly(id) {
+    if (reduce || !panel) return;
+    const art = host.querySelector(`.tank-obj[data-skill="${id}"] > g:not(.tag)`);
+    if (!art) return;
+    const a = art.getBoundingClientRect(), b = panel.getBoundingClientRect();
+    if (b.bottom < 0 || b.top > innerHeight * 1.6) return; // nowhere near: skip it
+    const ghost = document.createElement("div");
+    ghost.className = "demo-ghost";
+    document.body.append(ghost);
+    const box = (r, k) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, opacity: k });
+    ghost.animate([box(a, 0.95), box(b, 0.75), { ...box(b, 0) }], { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" })
+      .finished.then(() => ghost.remove(), () => ghost.remove());
+    panel.animate([{ borderColor: "rgba(160,205,245,.16)" }, { borderColor: "rgba(143,200,240,.75)", offset: 0.5 }, { borderColor: "rgba(160,205,245,.16)" }], { duration: 900, delay: 300 });
   }
 
   function spotlight(id) {
@@ -300,17 +345,19 @@ export function initTank({ reduce }) {
     void top;
   }
 
-  function mark(id, fill = true) {
+  // Selection updates at once (chip, spotlight, title); the fish and the demo follow.
+  function mark(id, user = true) {
+    const changed = id !== selected || !user;
     selected = id;
     host.querySelectorAll(".tank-obj").forEach((g) => g.classList.toggle("on", g.dataset.skill === id));
     chips.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.skill === id)));
     spotlight(id);
-    if (!fill) { render(id); return; }
-    render(id);
+    if (user) { dismissHint(); if (changed) fly(id); }
+    if (user || !started) { started = true; demos.play(id, SKILLS[id].name); }
   }
+  let started = false;
 
-  function render(id) { demos.play(id, SKILLS[id].name); }
-
+  host.addEventListener("pointerdown", dismissHint);
   host.addEventListener("click", (e) => { const g = e.target.closest(".tank-obj[data-skill]"); if (g) mark(g.dataset.skill); });
   chips.addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) mark(b.dataset.skill); });
   addEventListener("resize", build);

@@ -1,6 +1,6 @@
 // Skill demos: a small animated window per skill that shows the skill at work
 // (code running, data moving), not a description of it. Each demo builds its own
-// DOM, runs a cancellable timeline, then loops after a pause. Reduced motion shows
+// DOM and runs a cancellable timeline once, then holds on the result. Reduced motion shows
 // the finished state at once. Demo data is illustrative and is generated, never
 // presented as Andrew's results.
 
@@ -224,37 +224,47 @@ const DEMOS = {
 
 export function createDemoPlayer(panel, { reduce }) {
   const body = panel.querySelector(".demo-body"), title = panel.querySelector(".demo-title"), file = panel.querySelector(".demo-file");
-  let current = null, id = null, visible = true;
+  const replay = panel.querySelector(".demo-replay");
+  let current = null, id = null, visible = true, done = false, runs = 0;
 
-  async function loop(key, r) {
-    let n = 0;
+  // One play, then it holds on the result; Replay runs it again.
+  async function once(key, r) {
+    done = false; if (replay) replay.hidden = true;
     try {
-      do {
-        body.innerHTML = "";
-        await DEMOS[key].run(body, r, n++);
-        if (reduce) break;
-        await r.wait(2800);
-      } while (r.alive);
+      body.innerHTML = "";
+      await DEMOS[key].run(body, r, runs++);
+      done = true;
+      if (replay && !reduce) replay.hidden = false;
     } catch (e) { if (e !== STOP) throw e; }
   }
 
+  function start() { if (current) current.stop(); current = runner(reduce); once(id, current); }
+
   function play(key, name) {
-    id = key;
-    if (current) current.stop();
-    title.textContent = name; file.textContent = DEMOS[key]?.file || "";
+    const changed = key !== id;
+    id = key; done = false;
+    if (current) { current.stop(); current = null; }
+    if (changed) {
+      title.textContent = name; file.textContent = DEMOS[key]?.file || "";
+      // the new title arrives through a short blur rather than snapping
+      if (!reduce) title.animate([{ opacity: 0, filter: "blur(4px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 200, easing: "ease-out" });
+    }
     body.dataset.demo = key;
     if (!DEMOS[key]) { body.innerHTML = ""; return; }
-    if (visible || reduce) { current = runner(reduce); loop(key, current); }
-    else current = null; // starts when the panel scrolls into view
+    if (visible || reduce) start();
+    else { body.innerHTML = ""; if (replay) replay.hidden = true; } // starts when the panel scrolls into view
   }
 
-  // pause while off screen; pick up from the start when it returns
+  replay?.addEventListener("click", () => { if (id) start(); });
+
+  // Pause while off screen. An unfinished demo starts over when it returns;
+  // a finished one keeps holding its result.
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (!id) return;
-    if (!visible && current) { current.stop(); current = null; }
-    else if (visible && !current) { current = runner(reduce); loop(id, current); }
-  }).observe(panel);
+    if (!visible && current && !done) { current.stop(); current = null; }
+    else if (visible && !current && !done) start();
+  }, { threshold: 0.35 }).observe(panel);
 
   return { play };
 }

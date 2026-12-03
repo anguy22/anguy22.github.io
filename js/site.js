@@ -1,7 +1,10 @@
-import { nameSVG } from "./script-name.js?v=23";
-import { initTank } from "./tank.js?v=23";
-import { createFish } from "./fish.js?v=23";
-import { initChess } from "./chess.js?v=23";
+import { nameSVG } from "./script-name.js?v=25";
+import { initTank } from "./tank.js?v=25";
+import { createFish } from "./fish.js?v=25";
+import { initChess } from "./chess.js?v=25";
+import { initWater } from "./water.js?v=25";
+import { initExperience } from "./experience.js?v=25";
+import { initGauge } from "./gauge.js?v=25";
 
 const EMAIL = "nguy1051@purdue.edu";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -46,33 +49,43 @@ if (nameSvg) {
   draw(els, { total: 3800, delay: 250 });
 }
 const rise = () => $$("[data-rise]").forEach((el) => el.classList.add("risen"));
-// The greeting arrives while the name is still being written.
-reduce ? rise() : setTimeout(rise, 700);
+// The introduction and links are there at once; the name writes itself above them.
+reduce ? rise() : requestAnimationFrame(() => requestAnimationFrame(rise));
+
+/* ---------- Hero water ---------- */
+initWater({ reduce });
 
 /* ---------- Goldfish ---------- */
 // Decorative companion. Under reduced motion it rests in one pose and moves only
 // by repositioning instantly beside whatever is clicked.
 const heroCopy = $(".hero-copy");
-if (heroCopy && $("#fish-back")) {
-  createFish({ back: $("#fish-back"), front: $("#fish-front"), heroCopy, reduce });
-}
+const fish = heroCopy && $("#fish-back") ? createFish({ back: $("#fish-back"), front: $("#fish-front"), heroCopy, reduce }) : null;
 
 /* ---------- Copy email ---------- */
+// A label that changes meaning arrives through a short blur, not a snap.
+const swap = (el, text) => {
+  el.textContent = text;
+  if (!reduce) el.animate([{ opacity: .2, filter: "blur(3px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 180, easing: "ease-out" });
+};
 $$("[data-copy-email]").forEach((btn) => {
+  let timer = 0;
   btn.addEventListener("click", async () => {
     const label = btn.dataset.label || (btn.dataset.label = btn.textContent);
     try { await navigator.clipboard.writeText(EMAIL); }
     catch { location.href = `mailto:${EMAIL}`; return; }
     btn.style.minWidth = `${btn.offsetWidth}px`; // hold the width while the label changes
-    btn.textContent = "Copied"; btn.classList.add("copied");
-    setTimeout(() => { btn.textContent = label; btn.classList.remove("copied"); }, 1800);
+    clearTimeout(timer);
+    if (!btn.classList.contains("copied")) swap(btn, "Copied");
+    btn.classList.add("copied");
+    fish?.blow(btn);
+    timer = setTimeout(() => { swap(btn, label); btn.classList.remove("copied"); }, 2000);
   });
 });
 
 /* ---------- Nav ---------- */
 const links = $("#nav-links");
 // Picking a section moves focus to its heading as well as scrolling there.
-$$("#nav-links a").forEach((a) => a.addEventListener("click", () => {
+$$('#nav-links a, .hero a[href^="#"]').forEach((a) => a.addEventListener("click", () => {
   const heading = $(`${a.getAttribute("href")} .section-title`);
   if (heading) setTimeout(() => heading.focus({ preventScroll: true }), 0);
 }));
@@ -92,6 +105,12 @@ function markNav() {
 addEventListener("scroll", () => { if (!navTick) { navTick = true; requestAnimationFrame(markNav); } }, { passive: true });
 addEventListener("resize", markNav);
 markNav();
+
+/* ---------- Depth gauge ---------- */
+initGauge();
+
+/* ---------- Experience timeline ---------- */
+initExperience({ reduce });
 
 /* ---------- Skills tank ---------- */
 initTank({ reduce });
