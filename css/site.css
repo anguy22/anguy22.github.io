@@ -1,5 +1,31 @@
 /* anguy.app — white, silver, water blue */
 
+/* Monaspace Radon (GitHub Next, SIL OFL 1.1; fonts/monaspace-radon/LICENSE), the
+   handwriting member of the family, for the site's own voice: the first line of
+   the intro, the section ledes, notes in the margin. One variable file serves
+   every weight; browsers without variable fonts get the static weight instead. */
+@font-face {
+  font-family: "Monaspace Radon";
+  src: url("../fonts/monaspace-radon/MonaspaceRadonVar.woff2") format("woff2") tech(variations),
+       url("../fonts/monaspace-radon/MonaspaceRadonVar.woff2") format("woff2-variations"),
+       url("../fonts/monaspace-radon/MonaspaceRadon-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Monaspace Radon";
+  src: url("../fonts/monaspace-radon/MonaspaceRadonVar.woff2") format("woff2") tech(variations),
+       url("../fonts/monaspace-radon/MonaspaceRadonVar.woff2") format("woff2-variations"),
+       url("../fonts/monaspace-radon/MonaspaceRadon-Medium.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Monaspace Radon";
+  src: url("../fonts/monaspace-radon/MonaspaceRadonVar.woff2") format("woff2") tech(variations),
+       url("../fonts/monaspace-radon/MonaspaceRadonVar.woff2") format("woff2-variations"),
+       url("../fonts/monaspace-radon/MonaspaceRadon-SemiBold.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+
 :root {
   --bg: #f3f5f7;
   --bg-2: #e9edf1;
@@ -21,6 +47,7 @@
   --radius: 12px;
   --wrap: 1240px;
   --gutter: clamp(20px, 4vw, 56px);
+  --hand: "Monaspace Radon", ui-monospace, "Segoe UI", sans-serif;
   --font: "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: light;
@@ -103,7 +130,7 @@ html { scrollbar-color: #bcc5cd var(--bg); scrollbar-width: thin; }
 
 .bio > p { color: var(--ink-2); }
 .bio > p + p, .bio > .fn-slot + p { margin-top: 18px; }
-.bio > .bio-lead { color: var(--ink); }
+.bio > .bio-lead { font-family: var(--hand); font-size: 17px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
 
 .status { display: flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 14px; color: var(--muted); }
 .live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #b9c2ca; flex: none; transition: background .4s; }
@@ -151,7 +178,7 @@ main, .footer { position: relative; z-index: 1; }
 /* ---------- Sections ---------- */
 .section { padding: clamp(80px, 11vh, 130px) 0; border-top: 1px solid var(--line); }
 .section-title { font-size: clamp(38px, 4.4vw, 58px); line-height: 1.02; font-weight: 650; letter-spacing: -0.035em; margin-bottom: clamp(28px, 4vh, 44px); text-wrap: balance; }
-.lede { color: var(--ink-2); font-size: 18px; max-width: 46ch; }
+.lede { font-family: var(--hand); color: var(--ink-2); font-size: 16px; line-height: 1.65; letter-spacing: -0.01em; max-width: 52ch; }
 .sub-title { font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; margin: 0 0 14px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -367,92 +394,72 @@ main, .footer { position: relative; z-index: 1; }
   .gauge:hover .gauge-read { opacity: 0; }
 }
 
-/* ---------- Experience: a map of threads ---------- */
-/* Without JS, under reduced motion and on short screens: a quiet vertical list.
-   Pinned: the map on the left draws a chapter at a time; one chapter's text
-   shows on the right. */
-.xp-section { padding-bottom: clamp(64px, 9vh, 110px); }
-.xp-section .section-title { margin-bottom: 0; }
-.xp-frame-inner { padding-block: 28px; }
-.xp-stage { display: none; }
-.xp-count { display: none; }
-.xp-steps { display: grid; gap: 32px; max-width: 760px; margin-top: 8px; padding-left: 26px; border-left: 1px solid var(--line-2); }
-.xp-step { position: relative; }
-.xp-step::before { content: ""; position: absolute; left: -32px; top: 5px; width: 11px; height: 11px; border-radius: 50%; background: var(--surface); border: 2px solid var(--silver); }
-.xp-kicker { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--accent-300); margin-bottom: 6px; }
+/* ---------- Experience: one line, drawn downward ---------- */
+.xp-section { padding-bottom: clamp(80px, 11vh, 130px); }
+.xp-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: clamp(32px, 6vw, 96px); align-items: start; }
+.xp-run { position: relative; padding-left: 112px; }
+.xp-ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.xp-steps { display: grid; gap: clamp(56px, 9vh, 92px); padding: 8px 0 12px; }
+.xp-step { position: relative; max-width: 620px; }
+/* the stop on the line; without JS a plain border carries the line */
+.xp-pin { position: absolute; left: -90px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--silver); z-index: 1;
+  transition: background .35s, border-color .35s, transform .45s var(--ease-out), box-shadow .35s; }
+.xp-run:not(.is-inked) .xp-steps { border-left: 2px solid var(--line-2); margin-left: -83px; padding-left: 81px; }
+.xp-run:not(.is-inked) .xp-pin { left: -91px; }
+.xp-kicker { font-family: var(--hand); font-size: 14px; font-weight: 500; color: var(--accent-300); margin-bottom: 8px; }
 .xp-year { font-size: 13px; font-weight: 550; color: var(--muted); line-height: 18px; }
-.xp-title { font-size: 20px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; margin-top: 4px; text-wrap: balance; }
-.xp-step .xp-org { font-size: 15.5px; color: var(--ink-2); margin-top: 4px; }
-.xp-step .xp-org a { color: var(--accent-300); text-decoration-color: rgba(34,114,179,.4); }
-.xp-step .chips { margin-top: 12px; }
+.xp-title { font-size: clamp(21px, 2vw, 26px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.22; margin-top: 6px; text-wrap: balance; }
+.xp-step .xp-org { font-size: 16px; color: var(--ink-2); margin-top: 6px; }
+.xp-step .xp-org a { color: var(--accent-300); text-decoration-color: rgba(29,103,163,.4); }
+.xp-step .chips { margin-top: 14px; }
 .badge { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; line-height: 18px;
-  color: var(--accent-300); border: 1px dashed rgba(34,114,179,.5); vertical-align: 0; }
+  color: var(--accent-300); border: 1px dashed rgba(29,103,163,.5); vertical-align: 0; }
+.is-future .xp-pin { border-style: dashed; }
 
-.xp-scroll.is-scrolly { height: calc(var(--n) * 52vh + 100svh - 56px); }
-.is-scrolly .xp-frame { position: sticky; top: 56px; height: calc(100svh - 56px); display: flex; align-items: center; }
-.is-scrolly .xp-frame-inner { width: 100%; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
-.is-scrolly .xp-stage { display: flex; justify-content: center; align-items: center; min-width: 0; height: min(720px, calc(100svh - 132px)); container-type: size; }
-.is-scrolly .xp-count { display: block; font-size: 13px; font-weight: 600; letter-spacing: .06em; color: var(--muted); margin-bottom: 16px; }
-.is-scrolly .xp-steps { display: grid; max-width: none; margin: 0; padding: 0; border: 0; }
-.is-scrolly .xp-step { grid-area: 1 / 1; transition: opacity .35s var(--ease-out), transform .45s var(--ease-out); }
-.is-scrolly .xp-step::before { display: none; }
-.is-scrolly .xp-step[data-state="upcoming"] { opacity: 0; transform: translateY(12px); pointer-events: none; }
-.is-scrolly .xp-step[data-state="done"] { opacity: 0; transform: translateY(-12px); pointer-events: none; }
-.is-scrolly .xp-step:focus-within { transition: none; }
-.is-scrolly .xp-kicker { font-size: 14px; margin-bottom: 10px; }
-.is-scrolly .xp-title { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.16; letter-spacing: -0.028em; margin-top: 8px; }
-.is-scrolly .xp-step .xp-org { font-size: 16.5px; margin-top: 10px; }
-.is-scrolly .xp-step .chips { margin-top: 18px; }
-
-/* the map */
-.xp-map { position: relative; width: min(100cqw, calc(100cqh * 600 / 810)); aspect-ratio: 600 / 810; }
-.xp-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.xp-guide { fill: none; stroke: rgba(18,30,42,.16); stroke-width: 1.2; stroke-dasharray: 1 7; stroke-linecap: round; }
-/* the whole route, faintly, so the branching ahead is hinted before it is drawn */
-.xp-ghost path { fill: none; stroke: rgba(18,30,42,.075); stroke-width: 2; stroke-linecap: round; }
-.xp-ghost path.dashed { stroke-dasharray: 6 6; stroke-linecap: butt; }
-.xp-thread { fill: none; stroke: var(--silver); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .4s; }
-.xp-thread.act { stroke: var(--accent-500); stroke-width: 2.6; }
-.xp-thread.dashed { stroke-dasharray: 6 6; stroke-linecap: butt; }
-.xp-mdraw { fill: none; stroke: #fff; stroke-width: 12; stroke-linecap: round; }
-.xp-node circle { transform-box: fill-box; transform-origin: center; transform: scale(.3); transition: transform .4s var(--ease-out), fill .3s, stroke .3s, opacity .3s; }
-.xp-node { opacity: 0; transition: opacity .25s; }
-.xp-node.on { opacity: 1; }
-.xp-node.on circle { transform: none; }
-.xp-dot { fill: var(--surface); stroke: #95a1ab; stroke-width: 2.4; }
-.xp-halo { fill: var(--accent-500); opacity: 0; }
-.xp-node[data-state="active"] .xp-dot { fill: var(--accent-500); stroke: var(--surface); stroke-width: 3; }
-.xp-node[data-state="active"] .xp-halo { opacity: .16; }
-.xp-node.dashed .xp-dot { stroke-dasharray: 3.5 3; }
-.xp-node.dashed[data-state="active"] .xp-dot { fill: var(--surface); stroke: var(--accent-500); stroke-width: 2.6; }
+/* the ink: a faint pencil guide, the drawn line over it, a pen-tip bead */
+.xp-ghost { fill: none; stroke: rgba(18,30,42,.08); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.xp-line { fill: none; stroke: var(--accent-500); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.xp-tail { fill: none; stroke: var(--accent-500); stroke-width: 2.2; stroke-dasharray: 2 7; stroke-linecap: round; opacity: 0; transition: opacity .5s; }
+.xp-tail.on { opacity: 1; }
 .xp-bead { fill: var(--accent-500); stroke: var(--surface); stroke-width: 2.5; opacity: 0; transition: opacity .2s; }
 .xp-bead.on { opacity: 1; }
 
-.xp-lane { position: absolute; transform: translate(-50%, -40%); font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--muted); white-space: nowrap; }
-.xp-lab { position: absolute; display: grid; line-height: 1.22; white-space: nowrap; pointer-events: none; padding: 5px 10px; border-radius: 10px; border: 1px solid transparent;
-  opacity: 0; transition: opacity .3s, background-color .3s, border-color .3s, box-shadow .3s; }
-.xp-lab.is-right { transform: translate(10px, -50%); }
-.xp-lab.is-left { transform: translate(calc(-100% - 10px), -50%); text-align: right; }
-.xp-lab b { font-size: 14px; font-weight: 600; color: var(--ink-2); }
-.xp-lab small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.xp-lab.on { opacity: 1; }
-.xp-lab[data-state="active"] { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow-sm); }
-.xp-lab[data-state="active"] b { color: var(--ink); }
-.xp-lab[data-state="active"] small { color: var(--accent-300); }
+/* a stop comes into ink when the pen reaches it */
+.is-inked .xp-step > :not(.xp-pin) { transition: color .45s var(--ease-out), transform .6s var(--ease-out); }
+.is-inked .xp-step:not(.is-reached) .xp-title, .is-inked .xp-step:not(.is-reached) .xp-org { color: var(--muted); }
+.is-inked .xp-step:not(.is-reached) > :not(.xp-pin) { transform: translateX(10px); }
+.is-inked .xp-step.is-reached .xp-pin { background: var(--accent-500); border-color: var(--surface); box-shadow: 0 0 0 1.5px var(--accent-500); }
+.is-inked .xp-step.is-current .xp-pin { transform: scale(1.25); box-shadow: 0 0 0 1.5px var(--accent-500), 0 0 0 7px rgba(59,154,225,.16); }
+.is-inked .is-future.is-reached .xp-pin { background: var(--surface); border-color: var(--accent-500); box-shadow: none; }
+
+/* Purdue, to one side */
+.xp-purdue { position: sticky; top: 96px; }
+.xp-note { font-family: var(--hand); font-size: 14px; font-weight: 500; color: var(--accent-300); margin: 0 0 10px 4px; }
+.xp-purdue-card { padding: 22px; border-radius: 16px; background: linear-gradient(180deg, #ffffff, #f3f6f8); border: 1px solid var(--line-2); box-shadow: inset 0 1px 0 #fff, var(--shadow-lg); }
+.xp-purdue-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.xp-purdue-p { width: 64px; height: auto; }
+.xp-gpa { text-align: right; font-size: 12.5px; color: var(--muted); line-height: 1.2; }
+.xp-gpa .num { display: block; font-size: 28px; font-weight: 600; color: var(--ink); letter-spacing: -0.03em; }
+.xp-purdue-name { font-size: 19px; font-weight: 600; letter-spacing: -0.015em; }
+.xp-purdue .xp-org { font-size: 15px; color: var(--ink-2); margin-top: 2px; }
+.xp-purdue .xp-year { margin-top: 6px; }
+.xp-purdue .chips { margin-top: 16px; }
 
 @media (max-width: 860px) {
-  /* phone and tablet: the map on top, the chapter below it, one label at a time */
-  .is-scrolly .xp-frame-inner { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 10px; }
-  .is-scrolly .xp-stage { height: min(46svh, 430px); justify-content: flex-start; } /* room for labels on the right */
-  .xp-lab:not([data-state="active"]) { display: none; }
-  .xp-lab b { font-size: 13px; }
-  .xp-lab small { font-size: 11.5px; }
-  .xp-lane { font-size: 11px; }
-  .is-scrolly .xp-count { margin-bottom: 6px; }
-  .is-scrolly .xp-kicker { font-size: 13px; margin-bottom: 4px; }
-  .is-scrolly .xp-title { font-size: 20px; margin-top: 4px; }
-  .is-scrolly .xp-step .xp-org { font-size: 15px; margin-top: 4px; }
-  .is-scrolly .xp-step .chips { margin-top: 10px; }
+  .xp-layout { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .xp-purdue { position: static; order: -1; }
+  .xp-purdue-card { padding: 16px 18px; }
+  .xp-purdue-top { margin-bottom: 8px; }
+  .xp-purdue-p { width: 46px; }
+  .xp-gpa .num { font-size: 22px; }
+  .xp-purdue .chips { margin-top: 12px; }
+  .xp-run { padding-left: 52px; }
+  .xp-pin { left: -42px; width: 14px; height: 14px; }
+  .xp-run:not(.is-inked) .xp-steps { margin-left: -35px; padding-left: 33px; }
+  .xp-run:not(.is-inked) .xp-pin { left: -42px; }
+  .xp-steps { gap: 56px; }
+  .xp-title { font-size: 20px; }
+  .xp-step .xp-org { font-size: 15px; }
   .xp-step .chips li { font-size: 12.5px; padding: 4px 10px; }
 }
 
