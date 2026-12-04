@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=25">
+  <link rel="stylesheet" href="css/site.css?v=28">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -85,62 +85,79 @@
   </section>
 
   <!-- ===== Experience ===== -->
-  <section class="section" id="experience" aria-labelledby="h-exp">
+  <section class="section xp-section" id="experience" aria-labelledby="h-exp">
     <div class="wrap">
       <h2 class="section-title" id="h-exp" tabindex="-1">Experience</h2>
+    </div>
 
-      <div class="xp-grid">
-      <div>
-      <div class="gantt" id="gantt" aria-hidden="true"></div>
-      <ol class="xp" id="xp-list">
-        <li class="xp-item is-incoming" data-start="2027-05" data-end="2027-08" data-short="Micron">
-          <p class="xp-when num">May &ndash; Aug 2027 <span class="badge">Incoming</span></p>
-          <div class="xp-main"><h3>Industrial Engineering Intern, R&amp;D Budgeting</h3><p class="xp-org">Micron Technology</p></div>
-          <p class="xp-where">Boise, ID</p>
-        </li>
-        <li class="xp-item" data-start="2026-05" data-end="2026-08" data-short="Micron">
-          <p class="xp-when num">May &ndash; Aug 2026</p>
-          <div class="xp-main"><h3>Industrial Engineering Intern, R&amp;D Strategy &amp; Budgeting</h3><p class="xp-org">Micron Technology</p></div>
-          <p class="xp-where">Boise, ID</p>
-        </li>
-        <li class="xp-item" data-start="2026-05" data-short="Soccer">
-          <p class="xp-when num">May 2026 &ndash; Present</p>
-          <div class="xp-main"><h3>Predictive Data Analyst</h3><p class="xp-org">Purdue D1 Women&rsquo;s Soccer</p></div>
-          <p class="xp-where">West Lafayette, IN</p>
-        </li>
-        <li class="xp-item" data-start="2026-08" data-short="SSA">
-          <p class="xp-when num">Aug 2026 &ndash; Present</p>
-          <div class="xp-main"><h3>Student Chairperson</h3><p class="xp-org">Semiconductor Student Alliance</p></div>
-          <p class="xp-where">Purdue University</p>
-        </li>
-        <li class="xp-item" data-start="2026-01" data-end="2026-05" data-short="Data Mine">
-          <p class="xp-when num">Jan &ndash; May 2026</p>
-          <div class="xp-main"><h3>Undergraduate Data Science Researcher</h3><p class="xp-org">The Data Mine at Purdue</p></div>
-          <p class="xp-where">West Lafayette, IN</p>
-        </li>
-      </ol>
+    <!-- Scroll-driven timeline: the frame stays pinned while the visitor scrolls;
+         each step brings its role into focus and adds its station to the diagram. -->
+    <div class="xp-scroll" id="xp-scroll">
+      <div class="xp-frame">
+        <div class="wrap xp-frame-inner">
+          <div class="xp-stage" id="xp-stage" aria-hidden="true"></div>
+          <ol class="xp-steps" id="xp-list">
+            <li class="xp-step" data-icon="db" data-tag="Data Mine" data-sub="2026">
+              <p class="xp-year num">Jan &ndash; May 2026</p>
+              <h3 class="xp-title">Undergraduate Data Science Researcher</h3>
+              <p class="xp-org">The Data Mine at Purdue <span aria-hidden="true">&middot;</span> West Lafayette, IN</p>
+            </li>
+            <li class="xp-step" data-icon="wafer" data-tag="Micron" data-sub="2026">
+              <p class="xp-year num">May &ndash; Aug 2026</p>
+              <h3 class="xp-title">Industrial Engineering Intern, R&amp;D Strategy &amp; Budgeting</h3>
+              <p class="xp-org">Micron Technology <span aria-hidden="true">&middot;</span> Boise, ID</p>
+            </li>
+            <li class="xp-step" data-icon="ball" data-tag="Purdue Soccer" data-sub="2026 &ndash; now">
+              <p class="xp-year num">May 2026 &ndash; Present</p>
+              <h3 class="xp-title">Predictive Data Analyst</h3>
+              <p class="xp-org">Purdue D1 Women&rsquo;s Soccer <span aria-hidden="true">&middot;</span> West Lafayette, IN</p>
+            </li>
+            <li class="xp-step" data-icon="chip" data-tag="SSA" data-sub="2026 &ndash; now">
+              <p class="xp-year num">Aug 2026 &ndash; Present</p>
+              <h3 class="xp-title">Student Chairperson</h3>
+              <p class="xp-org">Semiconductor Student Alliance <span aria-hidden="true">&middot;</span> Purdue University</p>
+            </li>
+            <li class="xp-step is-incoming" data-icon="wafer" data-tag="Micron" data-sub="2027">
+              <p class="xp-year num">May &ndash; Aug 2027 <span class="badge">Incoming</span></p>
+              <h3 class="xp-title">Industrial Engineering Intern, R&amp;D Budgeting</h3>
+              <p class="xp-org">Micron Technology <span aria-hidden="true">&middot;</span> Boise, ID</p>
+            </li>
+            <li class="xp-step is-future" data-icon="next" data-tag="Next" data-sub="20XX?">
+              <p class="xp-year num">20XX?</p>
+              <h3 class="xp-title">What&rsquo;s next</h3>
+              <p class="xp-org">Graduating from Purdue in May 2028. <a href="#contact">Let&rsquo;s talk</a></p>
+            </li>
+          </ol>
+        </div>
       </div>
+    </div>
 
+    <div class="wrap">
       <aside class="edu" aria-labelledby="h-edu">
         <h3 class="edu-title" id="h-edu">Education</h3>
         <div class="edu-card">
           <div class="edu-top">
-<img class="edu-p" src="img/purdue-p.png" width="240" height="129" alt="">
+            <img class="edu-p" src="img/purdue-p.png" width="240" height="129" alt="">
             <div>
               <p class="edu-school">Purdue University</p>
               <p class="xp-org">Industrial Engineering &middot; Statistics minor &middot; 2028</p>
             </div>
             <p class="edu-gpa"><span class="num">3.89</span> GPA</p>
           </div>
-          <p class="edu-label">Recognitions</p>
-          <ul class="chips"><li>Presidential Scholarship</li><li>Simplot Foundation Scholarship</li><li>Dr. Barany Endowed Scholar</li></ul>
-          <p class="edu-label">Certifications</p>
-          <ul class="chips"><li>Semiconductors &amp; Microelectronics</li><li>Semiconductor Fabrication</li><li>Data Science Applications</li></ul>
-          <p class="edu-label">Activities</p>
-          <ul class="chips"><li>IM Soccer + Futsal</li><li>Pickleball</li><li>Purdue Collegiate Chess</li></ul>
+          <div class="edu-group">
+            <p class="edu-label">Recognitions</p>
+            <ul class="chips"><li>Presidential Scholarship</li><li>Simplot Foundation Scholarship</li><li>Dr. Barany Endowed Scholar</li></ul>
+          </div>
+          <div class="edu-group">
+            <p class="edu-label">Certifications</p>
+            <ul class="chips"><li>Semiconductors &amp; Microelectronics</li><li>Semiconductor Fabrication</li><li>Data Science Applications</li></ul>
+          </div>
+          <div class="edu-group">
+            <p class="edu-label">Activities</p>
+            <ul class="chips"><li>IM Soccer + Futsal</li><li>Pickleball</li><li>Purdue Collegiate Chess</li></ul>
+          </div>
         </div>
       </aside>
-      </div>
     </div>
   </section>
 
@@ -227,6 +244,6 @@
   </defs>
 </svg>
 
-<script type="module" src="js/site.js?v=25"></script>
+<script type="module" src="js/site.js?v=28"></script>
 </body>
 </html>

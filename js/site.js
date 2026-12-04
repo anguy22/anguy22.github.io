@@ -1,10 +1,10 @@
-import { nameSVG } from "./script-name.js?v=25";
-import { initTank } from "./tank.js?v=25";
-import { createFish } from "./fish.js?v=25";
-import { initChess } from "./chess.js?v=25";
-import { initWater } from "./water.js?v=25";
-import { initExperience } from "./experience.js?v=25";
-import { initGauge } from "./gauge.js?v=25";
+import { nameSVG } from "./script-name.js?v=28";
+import { initTank } from "./tank.js?v=28";
+import { createFish } from "./fish.js?v=28";
+import { initChess } from "./chess.js?v=28";
+import { initWater } from "./water.js?v=28";
+import { initExperience } from "./experience.js?v=28";
+import { initGauge } from "./gauge.js?v=28";
 
 const EMAIL = "nguy1051@purdue.edu";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
