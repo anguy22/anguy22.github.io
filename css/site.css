@@ -1,29 +1,35 @@
 /* anguy.app — white, silver, water blue */
 
-/* Monaspace Radon (GitHub Next, SIL OFL 1.1; fonts/monaspace-radon/LICENSE), the
-   handwriting member of the family, for the site's own voice: the first line of
-   the intro, the section ledes, notes in the margin. One variable file serves
+/* Monaspace Argon (GitHub Next, SIL OFL 1.1; fonts/monaspace-argon/LICENSE): the
+   humanist member of the family, for the whole site. One variable file serves
    every weight; browsers without variable fonts get the static weight instead. */
 @font-face {
-  font-family: "Monaspace Radon";
-  src: url("../fonts/monaspace-radon/MonaspaceRadonVar.woff2") format("woff2") tech(variations),
-       url("../fonts/monaspace-radon/MonaspaceRadonVar.woff2") format("woff2-variations"),
-       url("../fonts/monaspace-radon/MonaspaceRadon-Regular.woff2") format("woff2");
+  font-family: "Monaspace Argon";
+  src: url("../fonts/monaspace-argon/MonaspaceArgonVar.woff2") format("woff2") tech(variations),
+       url("../fonts/monaspace-argon/MonaspaceArgonVar.woff2") format("woff2-variations"),
+       url("../fonts/monaspace-argon/MonaspaceArgon-Regular.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
-  font-family: "Monaspace Radon";
-  src: url("../fonts/monaspace-radon/MonaspaceRadonVar.woff2") format("woff2") tech(variations),
-       url("../fonts/monaspace-radon/MonaspaceRadonVar.woff2") format("woff2-variations"),
-       url("../fonts/monaspace-radon/MonaspaceRadon-Medium.woff2") format("woff2");
+  font-family: "Monaspace Argon";
+  src: url("../fonts/monaspace-argon/MonaspaceArgonVar.woff2") format("woff2") tech(variations),
+       url("../fonts/monaspace-argon/MonaspaceArgonVar.woff2") format("woff2-variations"),
+       url("../fonts/monaspace-argon/MonaspaceArgon-Medium.woff2") format("woff2");
   font-weight: 500; font-style: normal; font-display: swap;
 }
 @font-face {
-  font-family: "Monaspace Radon";
-  src: url("../fonts/monaspace-radon/MonaspaceRadonVar.woff2") format("woff2") tech(variations),
-       url("../fonts/monaspace-radon/MonaspaceRadonVar.woff2") format("woff2-variations"),
-       url("../fonts/monaspace-radon/MonaspaceRadon-SemiBold.woff2") format("woff2");
+  font-family: "Monaspace Argon";
+  src: url("../fonts/monaspace-argon/MonaspaceArgonVar.woff2") format("woff2") tech(variations),
+       url("../fonts/monaspace-argon/MonaspaceArgonVar.woff2") format("woff2-variations"),
+       url("../fonts/monaspace-argon/MonaspaceArgon-SemiBold.woff2") format("woff2");
   font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Monaspace Argon";
+  src: url("../fonts/monaspace-argon/MonaspaceArgonVar.woff2") format("woff2") tech(variations),
+       url("../fonts/monaspace-argon/MonaspaceArgonVar.woff2") format("woff2-variations"),
+       url("../fonts/monaspace-argon/MonaspaceArgon-Bold.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
 }
 
 :root {
@@ -47,8 +53,7 @@
   --radius: 12px;
   --wrap: 1240px;
   --gutter: clamp(20px, 4vw, 56px);
-  --hand: "Monaspace Radon", ui-monospace, "Segoe UI", sans-serif;
-  --font: "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Monaspace Argon", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: light;
 }
@@ -66,8 +71,8 @@ body {
   background: transparent;
   color: var(--ink);
   font-family: var(--font);
-  font-size: 17px;
-  line-height: 1.62;
+  font-size: 16px;
+  line-height: 1.65;
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -116,7 +121,7 @@ html { scrollbar-color: #bcc5cd var(--bg); scrollbar-width: thin; }
 }
 .nav-row { display: flex; align-items: center; justify-content: flex-end; height: 56px; }
 .nav-links { display: flex; gap: 28px; }
-.nav-links a { font-size: 14.5px; color: var(--muted); text-decoration: none; transition: color .2s; padding: 6px 0; position: relative; }
+.nav-links a { font-size: 13.5px; color: var(--muted); text-decoration: none; transition: color .2s; padding: 6px 0; position: relative; }
 .nav-links a:hover, .nav-links a[aria-current="true"] { color: var(--ink); }
 .nav-links a[aria-current="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: var(--accent-500); }
 
@@ -130,7 +135,7 @@ html { scrollbar-color: #bcc5cd var(--bg); scrollbar-width: thin; }
 
 .bio > p { color: var(--ink-2); }
 .bio > p + p, .bio > .fn-slot + p { margin-top: 18px; }
-.bio > .bio-lead { font-family: var(--hand); font-size: 17px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+.bio > .bio-lead { color: var(--ink); }
 
 .status { display: flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 14px; color: var(--muted); }
 .live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #b9c2ca; flex: none; transition: background .4s; }
@@ -177,8 +182,8 @@ main, .footer { position: relative; z-index: 1; }
 
 /* ---------- Sections ---------- */
 .section { padding: clamp(80px, 11vh, 130px) 0; border-top: 1px solid var(--line); }
-.section-title { font-size: clamp(38px, 4.4vw, 58px); line-height: 1.02; font-weight: 650; letter-spacing: -0.035em; margin-bottom: clamp(28px, 4vh, 44px); text-wrap: balance; }
-.lede { font-family: var(--hand); color: var(--ink-2); font-size: 16px; line-height: 1.65; letter-spacing: -0.01em; max-width: 52ch; }
+.section-title { font-size: clamp(34px, 4vw, 52px); line-height: 1.05; font-weight: 650; letter-spacing: -0.04em; margin-bottom: clamp(28px, 4vh, 44px); text-wrap: balance; }
+.lede { color: var(--ink-2); font-size: 16px; max-width: 52ch; }
 .sub-title { font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; margin: 0 0 14px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -237,7 +242,7 @@ main, .footer { position: relative; z-index: 1; }
 .stat + .stat { border-left: 1px solid var(--line); }
 .stat:first-child { padding-left: 0; }
 .stat-label { font-size: 13.5px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
-.stat-value { font-size: clamp(48px, 5vw, 68px); font-weight: 600; letter-spacing: -0.045em; line-height: 1; margin-top: 10px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stat-value { font-size: clamp(40px, 4.4vw, 60px); font-weight: 600; letter-spacing: -0.05em; line-height: 1; margin-top: 10px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .stat-sub { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
 .stat.record .record-bar { margin-top: 22px; }
 .record-bar { display: flex; height: 8px; border-radius: 8px; overflow: hidden; background: #e1e6eb; gap: 2px; }
@@ -251,7 +256,7 @@ main, .footer { position: relative; z-index: 1; }
 .chess-note:empty { display: none; }
 
 /* ---------- Contact ---------- */
-.contact-email { margin-top: 26px; font-size: clamp(26px, 3.4vw, 44px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; overflow-wrap: anywhere; }
+.contact-email { margin-top: 26px; font-size: clamp(20px, 3vw, 38px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; overflow-wrap: anywhere; }
 .contact-email a { text-decoration: none; background: linear-gradient(var(--accent-500), var(--accent-500)) left bottom / 0 2px no-repeat; transition: background-size .45s var(--ease-out); padding-bottom: 4px; }
 .contact-email a:hover { background-size: 100% 2px; }
 
@@ -274,11 +279,13 @@ main, .footer { position: relative; z-index: 1; }
   .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
 @media (max-width: 720px) {
+  body { font-size: 15px; }
+  .lede { font-size: 15px; }
   .tool-intro { flex-direction: column; align-items: start; }
   .tank { border-radius: 14px; }
   .nav-row { justify-content: center; }
   .nav-links { gap: clamp(14px, 5vw, 26px); }
-  .nav-links a { font-size: 14.5px; padding: 12px 0; }
+  .nav-links a { font-size: 13px; padding: 12px 0; }
   .contact .actions .btn-primary { flex: 1 1 100%; }
 }
 
@@ -406,7 +413,6 @@ main, .footer { position: relative; z-index: 1; }
   transition: background .35s, border-color .35s, transform .45s var(--ease-out), box-shadow .35s; }
 .xp-run:not(.is-inked) .xp-steps { border-left: 2px solid var(--line-2); margin-left: -83px; padding-left: 81px; }
 .xp-run:not(.is-inked) .xp-pin { left: -91px; }
-.xp-kicker { font-family: var(--hand); font-size: 14px; font-weight: 500; color: var(--accent-300); margin-bottom: 8px; }
 .xp-year { font-size: 13px; font-weight: 550; color: var(--muted); line-height: 18px; }
 .xp-title { font-size: clamp(21px, 2vw, 26px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.22; margin-top: 6px; text-wrap: balance; }
 .xp-step .xp-org { font-size: 16px; color: var(--ink-2); margin-top: 6px; }
@@ -415,6 +421,17 @@ main, .footer { position: relative; z-index: 1; }
 .badge { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; line-height: 18px;
   color: var(--accent-300); border: 1px dashed rgba(29,103,163,.5); vertical-align: 0; }
 .is-future .xp-pin { border-style: dashed; }
+
+/* pinned: the section holds still and scrolling draws the line */
+.xp-scroll.is-pinned { height: calc(var(--n, 6) * 40vh + 100svh - 56px); }
+.is-pinned .xp-frame { position: sticky; top: 56px; height: calc(100svh - 56px); display: flex; align-items: center; }
+.is-pinned .xp-layout { width: 100%; align-items: center; }
+.is-pinned .xp-steps { gap: clamp(16px, 3.4vh, 40px); padding: 0; }
+.is-pinned .xp-title { font-size: clamp(17px, 1.5vw, 20px); margin-top: 3px; }
+.is-pinned .xp-step .xp-org { font-size: 14.5px; margin-top: 3px; }
+.is-pinned .xp-purdue { position: static; }
+.xp-after:empty { display: none; }
+.xp-after { margin-top: 40px; }
 
 /* the ink: a faint pencil guide, the drawn line over it, a pen-tip bead */
 .xp-ghost { fill: none; stroke: rgba(18,30,42,.08); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -434,7 +451,7 @@ main, .footer { position: relative; z-index: 1; }
 
 /* Purdue, to one side */
 .xp-purdue { position: sticky; top: 96px; }
-.xp-note { font-family: var(--hand); font-size: 14px; font-weight: 500; color: var(--accent-300); margin: 0 0 10px 4px; }
+.xp-note { font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--muted); margin: 0 0 12px 2px; }
 .xp-purdue-card { padding: 22px; border-radius: 16px; background: linear-gradient(180deg, #ffffff, #f3f6f8); border: 1px solid var(--line-2); box-shadow: inset 0 1px 0 #fff, var(--shadow-lg); }
 .xp-purdue-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 .xp-purdue-p { width: 64px; height: auto; }
@@ -443,7 +460,9 @@ main, .footer { position: relative; z-index: 1; }
 .xp-purdue-name { font-size: 19px; font-weight: 600; letter-spacing: -0.015em; }
 .xp-purdue .xp-org { font-size: 15px; color: var(--ink-2); margin-top: 2px; }
 .xp-purdue .xp-year { margin-top: 6px; }
-.xp-purdue .chips { margin-top: 16px; }
+.xp-group { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.xp-label { font-size: 12.5px; font-weight: 600; letter-spacing: .03em; color: var(--muted); margin-bottom: 6px; }
+.xp-items li { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 
 @media (max-width: 860px) {
   .xp-layout { grid-template-columns: minmax(0, 1fr); gap: 36px; }
@@ -452,13 +471,14 @@ main, .footer { position: relative; z-index: 1; }
   .xp-purdue-top { margin-bottom: 8px; }
   .xp-purdue-p { width: 46px; }
   .xp-gpa .num { font-size: 22px; }
-  .xp-purdue .chips { margin-top: 12px; }
+  .xp-group { margin-top: 12px; padding-top: 10px; }
   .xp-run { padding-left: 52px; }
   .xp-pin { left: -42px; width: 14px; height: 14px; }
   .xp-run:not(.is-inked) .xp-steps { margin-left: -35px; padding-left: 33px; }
   .xp-run:not(.is-inked) .xp-pin { left: -42px; }
   .xp-steps { gap: 56px; }
-  .xp-title { font-size: 20px; }
+  .xp-title, .is-pinned .xp-title { font-size: 17px; }
+  .is-pinned .xp-step .xp-org { font-size: 14px; }
   .xp-step .xp-org { font-size: 15px; }
   .xp-step .chips li { font-size: 12.5px; padding: 4px 10px; }
 }

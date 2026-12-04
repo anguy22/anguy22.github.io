@@ -13,10 +13,8 @@
   <meta property="og:image" content="https://anguy.app/preview.jpg?v=9">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon-clownfish.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=31">
+  <link rel="preload" href="fonts/monaspace-argon/MonaspaceArgonVar.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css?v=32">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -88,75 +86,58 @@
       <h2 class="section-title" id="h-exp" tabindex="-1">Experience</h2>
     </div>
 
-    <!-- One line, drawn downward as the visitor scrolls, like ink from a pen. It
-         loops each time the story goes back to Boise. Purdue sits to one side: it
-         is the ground everything from 2024 on happens on. Without JS the line is a
-         plain border. -->
+    <!-- One line through the roles, drawn like ink from a pen. The section pins
+         while the visitor scrolls, and scrolling draws the line from stop to
+         stop; it loops each time the story goes back to Boise. Purdue sits to
+         one side. Short screens get the same line drawn as the page scrolls;
+         without JS the line is a plain border. -->
+    <div class="xp-scroll" id="xp-scroll">
+      <div class="xp-frame">
     <div class="wrap xp-layout">
       <div class="xp-run" id="xp-run">
         <svg class="xp-ink" id="xp-ink" aria-hidden="true" focusable="false"></svg>
         <ol class="xp-steps" id="xp-list" role="list">
             <li class="xp-step" data-node="sawtooth">
               <span class="xp-pin" aria-hidden="true"></span>
-              <p class="xp-kicker">Where it started</p>
               <p class="xp-year num">Dec 2022 &ndash; Aug 2024</p>
               <h3 class="xp-title">Co-Founder and Software Lead</h3>
               <p class="xp-org">Sawtooth UAV Solutions <span aria-hidden="true">&middot;</span> Boise, ID</p>
             </li>
-            <li class="xp-step" data-node="certs">
-              <span class="xp-pin" aria-hidden="true"></span>
-              <p class="xp-kicker">Credentials</p>
-              <p class="xp-year num">At Purdue</p>
-              <h3 class="xp-title">Certifications</h3>
-              <ul class="chips"><li>Semiconductors &amp; Microelectronics</li><li>Semiconductor Fabrication</li><li>Data Science Applications</li></ul>
-            </li>
             <li class="xp-step" data-node="datamine">
               <span class="xp-pin" aria-hidden="true"></span>
-              <p class="xp-kicker">Into data</p>
               <p class="xp-year num">Jan &ndash; May 2026</p>
               <h3 class="xp-title">Undergraduate Data Science Researcher</h3>
               <p class="xp-org">The Data Mine at Purdue <span aria-hidden="true">&middot;</span> West Lafayette, IN</p>
             </li>
             <li class="xp-step" data-loop="" data-node="micron26">
               <span class="xp-pin" aria-hidden="true"></span>
-              <p class="xp-kicker">Back to Boise</p>
               <p class="xp-year num">May &ndash; Aug 2026</p>
               <h3 class="xp-title">Industrial Engineering Intern, R&amp;D Strategy &amp; Budgeting</h3>
               <p class="xp-org">Micron Technology <span aria-hidden="true">&middot;</span> Boise, ID</p>
             </li>
             <li class="xp-step" data-node="soccer">
               <span class="xp-pin" aria-hidden="true"></span>
-              <p class="xp-kicker">Data on the pitch</p>
               <p class="xp-year num">May 2026 &ndash; Present</p>
               <h3 class="xp-title">Predictive Data Analyst</h3>
               <p class="xp-org">Purdue D1 Women&rsquo;s Soccer <span aria-hidden="true">&middot;</span> West Lafayette, IN</p>
             </li>
             <li class="xp-step" data-node="ssa">
               <span class="xp-pin" aria-hidden="true"></span>
-              <p class="xp-kicker">Semiconductors on campus</p>
               <p class="xp-year num">Aug 2026 &ndash; Present</p>
               <h3 class="xp-title">Student Chairperson</h3>
               <p class="xp-org">Semiconductor Student Alliance <span aria-hidden="true">&middot;</span> Purdue University</p>
             </li>
             <li class="xp-step is-incoming" data-loop="" data-node="micron27">
               <span class="xp-pin" aria-hidden="true"></span>
-              <p class="xp-kicker">Boise again</p>
               <p class="xp-year num">May &ndash; Aug 2027 <span class="badge">Incoming</span></p>
               <h3 class="xp-title">Industrial Engineering Intern, R&amp;D Budgeting</h3>
               <p class="xp-org">Micron Technology <span aria-hidden="true">&middot;</span> Boise, ID</p>
-            </li>
-            <li class="xp-step is-future" data-node="next">
-              <span class="xp-pin" aria-hidden="true"></span>
-              <p class="xp-kicker">What&rsquo;s next</p>
-              <p class="xp-year num">20XX?</p>
-              <h3 class="xp-title">Graduating from Purdue in May 2028</h3>
-              <p class="xp-org"><a href="#contact">Let&rsquo;s talk</a></p>
             </li>
         </ol>
       </div>
 
       <aside class="xp-purdue" aria-labelledby="h-purdue">
-        <p class="xp-note">Meanwhile, at Purdue</p>
+        <p class="xp-note">Education</p>
         <div class="xp-purdue-card">
           <div class="xp-purdue-top">
             <img class="xp-purdue-p" src="img/purdue-p.png" width="240" height="129" alt="">
@@ -165,10 +146,24 @@
           <h3 class="xp-purdue-name" id="h-purdue">Purdue University</h3>
           <p class="xp-org">Industrial Engineering <span aria-hidden="true">&middot;</span> Statistics minor</p>
           <p class="xp-year num">Aug 2024 &ndash; May 2028</p>
-          <ul class="chips" aria-label="Activities"><li>IM Soccer + Futsal</li><li>Pickleball</li><li>Purdue Collegiate Chess</li></ul>
+          <div class="xp-group">
+            <p class="xp-label">Scholarships</p>
+            <ul class="xp-items"><li>Presidential Scholarship</li><li>Simplot Foundation Scholarship</li><li>Dr. Barany Endowed Scholar</li></ul>
+          </div>
+          <div class="xp-group">
+            <p class="xp-label">Certifications</p>
+            <ul class="xp-items"><li>Semiconductors &amp; Microelectronics</li><li>Semiconductor Fabrication</li><li>Data Science Applications</li></ul>
+          </div>
+          <div class="xp-group">
+            <p class="xp-label">Activities</p>
+            <ul class="xp-items"><li>IM Soccer + Futsal</li><li>Pickleball</li><li>Purdue Collegiate Chess</li></ul>
+          </div>
         </div>
       </aside>
     </div>
+      </div>
+    </div>
+    <div class="wrap xp-after" id="xp-after"></div>
   </section>
 
   <!-- ===== Skills ===== -->
@@ -254,6 +249,6 @@
   </defs>
 </svg>
 
-<script type="module" src="js/site.js?v=31"></script>
+<script type="module" src="js/site.js?v=32"></script>
 </body>
 </html>
