@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Andrew Nguyen</title>
   <meta name="description" content="Andrew Nguyen studies industrial engineering and statistics at Purdue. Industrial engineering at Micron, analytics for Purdue soccer, competitive chess.">
-  <meta name="theme-color" content="#05080b">
+  <meta name="theme-color" content="#f3f5f7">
   <meta property="og:title" content="Andrew Nguyen">
   <meta property="og:description" content="Industrial engineering and statistics at Purdue. Chess, soccer analytics, semiconductors.">
   <meta property="og:type" content="website">
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=28">
+  <link rel="stylesheet" href="css/site.css?v=30">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -66,8 +66,6 @@
           <p>I want to solve big problems with cool tools. I enjoy working with stochastic models, database architectures, manufacturing processes, and data analytics. I&rsquo;m always looking to learn from others in any field, and I find joy in the passions of the people I meet. Please reach out!</p>
 
           <div class="actions">
-            <a class="btn btn-primary" href="#skills">Explore skills</a>
-            <button class="btn btn-ghost" type="button" data-copy-email>Copy email</button>
             <a class="icon-btn" href="https://www.linkedin.com/in/andrew-nguyen-91b88327a/" aria-label="LinkedIn" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
             </a>
@@ -90,74 +88,81 @@
       <h2 class="section-title" id="h-exp" tabindex="-1">Experience</h2>
     </div>
 
-    <!-- Scroll-driven timeline: the frame stays pinned while the visitor scrolls;
-         each step brings its role into focus and adds its station to the diagram. -->
+    <!-- A story told on a map of threads. The frame stays pinned while the visitor
+         scrolls; each chapter brings its text into view and draws its thread: Boise,
+         then Purdue, where the line branches, then back to Boise each summer, and
+         every thread meeting at what comes next. Without JS it is a plain list. -->
     <div class="xp-scroll" id="xp-scroll">
       <div class="xp-frame">
         <div class="wrap xp-frame-inner">
           <div class="xp-stage" id="xp-stage" aria-hidden="true"></div>
-          <ol class="xp-steps" id="xp-list">
-            <li class="xp-step" data-icon="db" data-tag="Data Mine" data-sub="2026">
+          <div class="xp-copy">
+          <ol class="xp-steps" id="xp-list" role="list">
+            <li class="xp-step" data-node="sawtooth" data-tag="Sawtooth UAV" data-sub="2022 &ndash; 2024">
+              <p class="xp-kicker">Where it started</p>
+              <p class="xp-year num">Dec 2022 &ndash; Aug 2024</p>
+              <h3 class="xp-title">Co-Founder and Software Lead</h3>
+              <p class="xp-org">Sawtooth UAV Solutions <span aria-hidden="true">&middot;</span> Boise, ID</p>
+            </li>
+            <li class="xp-step" data-node="purdue" data-tag="Purdue" data-sub="2024 &ndash; 2028">
+              <p class="xp-kicker">A new home base</p>
+              <p class="xp-year num">Aug 2024 &ndash; May 2028 <span aria-hidden="true">&middot;</span> 3.89 GPA</p>
+              <h3 class="xp-title">Industrial Engineering, Statistics minor</h3>
+              <p class="xp-org">Purdue University <span aria-hidden="true">&middot;</span> West Lafayette, IN</p>
+              <ul class="chips" aria-label="Activities"><li>IM Soccer + Futsal</li><li>Pickleball</li><li>Purdue Collegiate Chess</li></ul>
+            </li>
+            <li class="xp-step" data-node="scholar" data-tag="Scholarships" data-sub="Three awarded">
+              <p class="xp-kicker">Branch: recognition</p>
+              <p class="xp-year">At Purdue</p>
+              <h3 class="xp-title">Scholarships</h3>
+              <ul class="chips"><li>Presidential Scholarship</li><li>Simplot Foundation Scholarship</li><li>Dr. Barany Endowed Scholar</li></ul>
+            </li>
+            <li class="xp-step" data-node="certs" data-tag="Certifications" data-sub="Three earned">
+              <p class="xp-kicker">Branch: certifications</p>
+              <p class="xp-year">At Purdue</p>
+              <h3 class="xp-title">Certifications</h3>
+              <ul class="chips"><li>Semiconductors &amp; Microelectronics</li><li>Semiconductor Fabrication</li><li>Data Science Applications</li></ul>
+            </li>
+            <li class="xp-step" data-node="datamine" data-tag="The Data Mine" data-sub="2026">
+              <p class="xp-kicker">Branch: data</p>
               <p class="xp-year num">Jan &ndash; May 2026</p>
               <h3 class="xp-title">Undergraduate Data Science Researcher</h3>
               <p class="xp-org">The Data Mine at Purdue <span aria-hidden="true">&middot;</span> West Lafayette, IN</p>
             </li>
-            <li class="xp-step" data-icon="wafer" data-tag="Micron" data-sub="2026">
+            <li class="xp-step" data-node="micron26" data-tag="Micron" data-sub="Summer 2026">
+              <p class="xp-kicker">Back to Boise</p>
               <p class="xp-year num">May &ndash; Aug 2026</p>
               <h3 class="xp-title">Industrial Engineering Intern, R&amp;D Strategy &amp; Budgeting</h3>
               <p class="xp-org">Micron Technology <span aria-hidden="true">&middot;</span> Boise, ID</p>
             </li>
-            <li class="xp-step" data-icon="ball" data-tag="Purdue Soccer" data-sub="2026 &ndash; now">
+            <li class="xp-step" data-node="soccer" data-tag="Purdue Soccer" data-sub="2026 &ndash; now">
+              <p class="xp-kicker">The data thread runs on</p>
               <p class="xp-year num">May 2026 &ndash; Present</p>
               <h3 class="xp-title">Predictive Data Analyst</h3>
               <p class="xp-org">Purdue D1 Women&rsquo;s Soccer <span aria-hidden="true">&middot;</span> West Lafayette, IN</p>
             </li>
-            <li class="xp-step" data-icon="chip" data-tag="SSA" data-sub="2026 &ndash; now">
+            <li class="xp-step" data-node="ssa" data-tag="SSA" data-sub="2026 &ndash; now">
+              <p class="xp-kicker">The semiconductor thread</p>
               <p class="xp-year num">Aug 2026 &ndash; Present</p>
               <h3 class="xp-title">Student Chairperson</h3>
               <p class="xp-org">Semiconductor Student Alliance <span aria-hidden="true">&middot;</span> Purdue University</p>
             </li>
-            <li class="xp-step is-incoming" data-icon="wafer" data-tag="Micron" data-sub="2027">
+            <li class="xp-step" data-node="micron27" data-tag="Micron" data-sub="Summer 2027">
+              <p class="xp-kicker">Boise again</p>
               <p class="xp-year num">May &ndash; Aug 2027 <span class="badge">Incoming</span></p>
               <h3 class="xp-title">Industrial Engineering Intern, R&amp;D Budgeting</h3>
               <p class="xp-org">Micron Technology <span aria-hidden="true">&middot;</span> Boise, ID</p>
             </li>
-            <li class="xp-step is-future" data-icon="next" data-tag="Next" data-sub="20XX?">
+            <li class="xp-step" data-node="next" data-tag="20XX?" data-sub="What&rsquo;s next">
+              <p class="xp-kicker">Where the threads meet</p>
               <p class="xp-year num">20XX?</p>
               <h3 class="xp-title">What&rsquo;s next</h3>
               <p class="xp-org">Graduating from Purdue in May 2028. <a href="#contact">Let&rsquo;s talk</a></p>
             </li>
           </ol>
+          </div>
         </div>
       </div>
-    </div>
-
-    <div class="wrap">
-      <aside class="edu" aria-labelledby="h-edu">
-        <h3 class="edu-title" id="h-edu">Education</h3>
-        <div class="edu-card">
-          <div class="edu-top">
-            <img class="edu-p" src="img/purdue-p.png" width="240" height="129" alt="">
-            <div>
-              <p class="edu-school">Purdue University</p>
-              <p class="xp-org">Industrial Engineering &middot; Statistics minor &middot; 2028</p>
-            </div>
-            <p class="edu-gpa"><span class="num">3.89</span> GPA</p>
-          </div>
-          <div class="edu-group">
-            <p class="edu-label">Recognitions</p>
-            <ul class="chips"><li>Presidential Scholarship</li><li>Simplot Foundation Scholarship</li><li>Dr. Barany Endowed Scholar</li></ul>
-          </div>
-          <div class="edu-group">
-            <p class="edu-label">Certifications</p>
-            <ul class="chips"><li>Semiconductors &amp; Microelectronics</li><li>Semiconductor Fabrication</li><li>Data Science Applications</li></ul>
-          </div>
-          <div class="edu-group">
-            <p class="edu-label">Activities</p>
-            <ul class="chips"><li>IM Soccer + Futsal</li><li>Pickleball</li><li>Purdue Collegiate Chess</li></ul>
-          </div>
-        </div>
-      </aside>
     </div>
   </section>
 
@@ -244,6 +249,6 @@
   </defs>
 </svg>
 
-<script type="module" src="js/site.js?v=28"></script>
+<script type="module" src="js/site.js?v=30"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
-import { nameSVG } from "./script-name.js?v=28";
-import { initTank } from "./tank.js?v=28";
-import { createFish } from "./fish.js?v=28";
-import { initChess } from "./chess.js?v=28";
-import { initWater } from "./water.js?v=28";
-import { initExperience } from "./experience.js?v=28";
-import { initGauge } from "./gauge.js?v=28";
+import { nameSVG } from "./script-name.js?v=30";
+import { initTank } from "./tank.js?v=30";
+import { createFish } from "./fish.js?v=30";
+import { initChess } from "./chess.js?v=30";
+import { initWater } from "./water.js?v=30";
+import { initExperience } from "./experience.js?v=30";
+import { initGauge } from "./gauge.js?v=30";
 
 const EMAIL = "nguy1051@purdue.edu";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -13,8 +13,8 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
 /* ---------- Handwritten name ---------- */
 const CHROME = `<linearGradient id="g-ink" x1="0" y1="-92" x2="0" y2="48" gradientUnits="userSpaceOnUse">
-  <stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#dde2df"/><stop offset=".5" stop-color="#7d8581"/>
-  <stop offset=".58" stop-color="#f4f6f5"/><stop offset="1" stop-color="#a3aaa7"/></linearGradient>`;
+  <stop offset="0" stop-color="#8c969e"/><stop offset=".4" stop-color="#3b444c"/><stop offset=".5" stop-color="#12181d"/>
+  <stop offset=".6" stop-color="#aab4bb"/><stop offset="1" stop-color="#58626a"/></linearGradient>`;
 
 function paint(svg, paths, { width = 5, id = "g-ink" } = {}) {
   // The outer group's bbox includes the inner skew, so the viewBox hugs the slanted ink.
@@ -110,7 +110,7 @@ markNav();
 initGauge();
 
 /* ---------- Experience timeline ---------- */
-initExperience({ reduce });
+initExperience();
 
 /* ---------- Skills tank ---------- */
 initTank({ reduce });

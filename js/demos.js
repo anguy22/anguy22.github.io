@@ -4,7 +4,7 @@
 // the finished state at once. Demo data is illustrative and is generated, never
 // presented as Andrew's results.
 
-const ACCENT = "#3b9ae1", WARM = "#e0735a", INK = "#e6eef5", MUTED = "#8b98a3";
+const ACCENT = "#3b9ae1", WARM = "#e0735a", INK = "#1d2a35", MUTED = "#8a96a0";
 const STOP = Symbol("stop");
 const ease = (k) => 1 - Math.pow(1 - k, 3);
 const el = (tag, cls, html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
@@ -62,10 +62,10 @@ const DEMOS = {
     const svg = svgEl("0 0 520 190"); host.append(svg);
     const silos = [["orders", 30], ["customers", 82], ["regions", 134]];
     svg.innerHTML = silos.map(([name, y]) => `<g transform="translate(14 ${y})">
-        <path d="M0 6 V34 A34 8 0 0 0 68 34 V6" fill="#16324f" stroke="${ACCENT}" stroke-opacity=".6"/>
-        <ellipse cx="34" cy="6" rx="34" ry="8" fill="#1f4a73" stroke="${ACCENT}" stroke-opacity=".6"/>
+        <path d="M0 6 V34 A34 8 0 0 0 68 34 V6" fill="#dcebf8" stroke="${ACCENT}" stroke-opacity=".6"/>
+        <ellipse cx="34" cy="6" rx="34" ry="8" fill="#c3ddf2" stroke="${ACCENT}" stroke-opacity=".6"/>
         <text x="34" y="30" text-anchor="middle" class="t">${name}</text></g>`).join("")
-      + `<g class="tbl" transform="translate(250 22)"><rect width="262" height="160" rx="8" fill="#0b1722" stroke="${MUTED}" stroke-opacity=".3"/>
+      + `<g class="tbl" transform="translate(250 22)"><rect width="262" height="160" rx="8" fill="#ffffff" stroke="${MUTED}" stroke-opacity=".3"/>
         <text x="14" y="22" class="th">customer</text><text x="110" y="22" class="th">region</text><text x="200" y="22" class="th">total</text>
         <line x1="10" x2="252" y1="30" y2="30" stroke="${MUTED}" stroke-opacity=".3"/></g><g class="fly"></g>`;
     await r.type(code, "SELECT c.name, r.region, SUM(o.amount) AS total FROM orders o JOIN customers c USING (customer_id) JOIN regions r USING (region_id) GROUP BY 1, 2;", 52);
@@ -135,7 +135,7 @@ const DEMOS = {
     for (let i = 0; i < runs.length; i++) {
       const [a, b, c] = runs[i], [x, y] = corner(a, b, c);
       const y0 = 50 + 8 * a + 5 * b - 3 * c + 4 * a * b + gauss(rnd) * 1.5;
-      pts.insertAdjacentHTML("beforeend", `<circle cx="${x}" cy="${y}" r="8" fill="${ACCENT}" stroke="#0b1722" stroke-width="2"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" class="t dark">${i + 1}</text>`);
+      pts.insertAdjacentHTML("beforeend", `<circle cx="${x}" cy="${y}" r="8" fill="${ACCENT}" stroke="#ffffff" stroke-width="2"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" class="t dark">${i + 1}</text>`);
       tbl.insertAdjacentHTML("beforeend", `<tr><td>${i + 1}</td><td>${a ? "+" : "−"}</td><td>${b ? "+" : "−"}</td><td>${c ? "+" : "−"}</td><td>${y0.toFixed(1)}</td></tr>`);
       await r.wait(420);
     }
@@ -190,7 +190,7 @@ const DEMOS = {
     const svg = svgEl("0 0 520 190"); host.append(svg);
     const cx = 130, cy = 95, R = 82, s = 13, dies = [];
     for (let y = -R; y < R; y += s) for (let x = -R; x < R; x += s) if (Math.hypot(x + s / 2, y + s / 2) < R - 6) dies.push([x, y]);
-    svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#10202d" stroke="${MUTED}" stroke-opacity=".5"/><g class="d"></g><line class="scan" x1="0" x2="0" y1="${cy - R}" y2="${cy + R}" stroke="${ACCENT}" stroke-width="2" opacity=".85"/>
+    svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#eef3f7" stroke="${MUTED}" stroke-opacity=".5"/><g class="d"></g><line class="scan" x1="0" x2="0" y1="${cy - R}" y2="${cy + R}" stroke="${ACCENT}" stroke-width="2" opacity=".85"/>
       <text x="300" y="70" class="t">yield</text><text class="y big" x="300" y="112"></text><text class="c t" x="300" y="138"></text>`;
     const g = svg.querySelector(".d"), scan = svg.querySelector(".scan"), yt = svg.querySelector(".y"), ct = svg.querySelector(".c");
     const rnd = seeded(23 + n * 29); let pass = 0, done = 0;

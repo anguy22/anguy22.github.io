@@ -38,6 +38,12 @@ Chess: last numbers cached in localStorage; ratings roll per digit to live value
 Copy email: label blurs to "Copied", the fish swims over and blows three bubbles.
 Greys are one cool temperature (blue-grey) to match the water; no coloured glow shadows.
 
+## Light turn (2026-12-04)
+
+Andrew asked for a lighter feel: less black, more white and silver. This supersedes the black ground above. Ground is a cool silver-white (#f3f5f7, a pale blue glow at the top right of the hero); ink is near-black slate; secondary text #5a6670; accent text #1d67a3 (water blue #3b9ae1 stays for lines and fills). The name's chrome is now polished silver with a dark horizon band. Caustics are blue light at 30% over the pale hero (normal blend, not screen). The tank keeps its water and gains a silver rim; the demo window is a white sheet. Buttons are polished silver.
+Hero: no buttons except the three icon links (Explore skills and Copy email removed at Andrew's request). Copy address remains in Contact.
+Experience: a map of threads, replacing the descent of pills (js/experience.js). It starts at Sawtooth UAV Solutions (Co-Founder and Software Lead, Boise, Dec 2022 – Aug 2024), from Andrew's resume. Lanes: Boise (left, a faint dotted guide), Purdue (trunk), semiconductor and data lanes. Ten chapters: Sawtooth, the move to Purdue, then branches off the trunk (scholarships, certifications, the Data Mine), a loop back to Boise for Micron 2026, the data branch winding on into Purdue Soccer, the semiconductor branch into SSA, a dashed loop for Micron 2027, and every thread meeting at 20XX?. Threads weave: the semiconductor line breaks under the first Micron loop and passes over the second. Each chapter's thread draws with scroll (a bead rides its tip), and its node and label arrive when the thread does. A faint copy of the whole route sits under it from the start. One chapter's text shows at a time, with a kicker ("Where it started", "Back to Boise", "Where the threads meet") and an "04 / 10" counter. Education is folded in: GPA and activities on the Purdue chapter, scholarships and certifications as their own chapters. Phones: the map sits on top, left-aligned, showing only the active label. Short screens and reduced motion get a plain vertical list.
+
 ## Unresolved
 
 Project images: none exist; projects carry drawn chrome diagrams instead. Dates for the Solar PV and bridge regression projects are unknown and are not shown.

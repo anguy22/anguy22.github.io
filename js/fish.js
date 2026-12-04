@@ -679,7 +679,7 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
         const k = b.age / b.life, a = k < .15 ? k / .15 : 1 - Math.max(0, (k - .6) / .4);
         const radius = b.r * (1 + k * .35);
         canvas.globalAlpha = a * .85;
-        canvas.lineWidth = 1.3; canvas.strokeStyle = "#cfe9ff";
+        canvas.lineWidth = 1.3; canvas.strokeStyle = "#6fb0e2";
         canvas.beginPath(); canvas.arc(b.x, b.y, radius, 0, TAU); canvas.stroke();
         canvas.globalAlpha = a * .6; canvas.fillStyle = "#ffffff";
         canvas.beginPath(); canvas.arc(b.x - b.r * .35, b.y - b.r * .35, b.r * .22, 0, TAU); canvas.fill();

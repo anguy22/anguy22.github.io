@@ -35,7 +35,7 @@ void main(){
   // light gathers where the two nets cross; the rest is a faint web, brighter in drifting patches
   float glow = .55 + .45 * sin(uv.x * 1.7 + t * .21) * cos(uv.y * 1.3 - t * .16);
   float c = min(1., (la * .75 + lb * .45 + la * lb * 1.2) * glow);
-  vec3 col = mix(vec3(.43, .74, .92), vec3(.8, .93, 1.), c);
+  vec3 col = mix(vec3(.16, .52, .82), vec3(.36, .68, .92), c);
   gl_FragColor = vec4(col * c, c);
 }`;
 
