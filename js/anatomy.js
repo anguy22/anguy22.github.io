@@ -86,7 +86,6 @@ function drawFan() {
   });
 }
 new ResizeObserver(drawFan).observe(stage);
-drawFan();
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const star = grid.querySelector(".wa-star");

@@ -270,6 +270,23 @@
 </svg>
 
 <script type="module" src="js/site.js?v=32"></script>
-<script type="module" src="js/anatomy.js"></script>
+<script type="module">
+  // Prepare the cards before they enter view, or as soon as keyboard navigation begins.
+  let nearby;
+  function loadAnatomy() {
+    nearby?.disconnect();
+    removeEventListener("keydown", loadAnatomy);
+    import("./js/anatomy.js");
+  }
+  if (window.IntersectionObserver && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    nearby = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) loadAnatomy();
+    }, { rootMargin: "1200px 0px" });
+    nearby.observe(document.getElementById("anatomy"));
+    addEventListener("keydown", loadAnatomy, { once: true });
+  } else {
+    loadAnatomy();
+  }
+</script>
 </body>
 </html>

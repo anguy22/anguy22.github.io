@@ -69,6 +69,8 @@ html:not(.js) .anatomy { display: none; }
   padding: 8% 0 14%;
 }
 .wa-cards li { flex: 0 0 20%; aspect-ratio: 4/5; min-width: 0; }
+/* Keep the same footprint while the content module is loading. */
+.wa-cards:empty::before { content: ""; width: 20%; aspect-ratio: 4/5; margin-top: 4.52%; }
 .wa-cards li:nth-child(2) { margin-top: 2.1%; }
 .wa-cards li:nth-child(3) { margin-top: 3.87%; }
 .wa-cards li:nth-child(4) { margin-top: 4.52%; }
@@ -138,6 +140,7 @@ a.wa-card .wa-label::after { content: "↗"; background: none; line-height: .65;
     gap: 14px;
   }
   .wa-cards::-webkit-scrollbar { display: none; }
+  .wa-cards:empty::before { width: 70vw; margin: 0; }
   .wa-cards li:nth-child(n) { flex-basis: 70vw; margin-top: 0; scroll-snap-align: start; }
   .wa-cards li:last-child { margin-right: calc(30vw - 2 * var(--gutter)); }
   .wa-label { font-size: 16px; padding-left: 2px; }
