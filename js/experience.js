@@ -249,9 +249,10 @@ export function initExperience() {
     }
     const p = limit((progress - .035) / .89);
     const t = p * p * (3 - 2 * p);
-    const reading = pinned && p >= .5;
-    landing.inert = reading;
-    details.inert = pinned && !reading;
+    // Only the settled view should receive clicks or focus. Focusing a control
+    // during the zoom can interrupt native scrolling on slower devices.
+    landing.inert = pinned && p > 0;
+    details.inert = pinned && p < 1;
     const fade = limit(p * 2.4);
     intro.style.opacity = foot.style.opacity = 1 - fade;
     intro.style.transform = `translateY(${-38 * fade}px)`;
@@ -303,21 +304,23 @@ export function initExperience() {
   find(".index-foot a").onclick = e => { e.preventDefault(); open(mobile.matches ? visible : 0); };
   find(".detail-head a").onclick = e => { e.preventDefault(); close(); };
   nav.querySelector('[href="#experience"]').onclick = e => { e.preventDefault(); open(active); };
-  addEventListener("scroll", () => {
-    clearTimeout(settleTimer);
-    movingDown = scrollY > previousY;
-    previousY = scrollY;
-    schedule();
-  }, { passive: true });
   // Let a short wheel gesture finish the reveal instead of stranding the
   // reader between two views. Leave native scrolling alone beyond the stage.
-  addEventListener("scrollend", () => {
+  function settle() {
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
       if (!pinned || scrollY <= .035 * travel || scrollY >= .93 * travel) return;
       scrollTo({ top: movingDown ? travel : 0, behavior: "smooth" });
     }, 120);
-  });
+  }
+  addEventListener("scroll", () => {
+    clearTimeout(settleTimer);
+    movingDown = scrollY > previousY;
+    previousY = scrollY;
+    schedule();
+    if (!("onscrollend" in window)) settle();
+  }, { passive: true });
+  addEventListener("scrollend", settle);
   addEventListener("resize", measure);
   motion.addEventListener("change", measure);
   measure();
