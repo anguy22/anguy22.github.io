@@ -15,6 +15,7 @@
   <link rel="icon" href="favicon-clownfish.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/monaspace-argon/MonaspaceArgonVar.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/site.css?v=32">
+  <link rel="stylesheet" href="css/anatomy.css">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -166,6 +167,25 @@
     <div class="wrap xp-after" id="xp-after"></div>
   </section>
 
+  <section class="anatomy" id="anatomy" aria-labelledby="anatomy-title">
+    <div class="wa-grid">
+      <div class="wa-head">
+        <h2 id="anatomy-title"></h2>
+        <span class="wa-count" aria-hidden="true"></span>
+      </div>
+      <div class="wa-stage">
+        <svg class="wa-lines" aria-hidden="true" focusable="false"></svg>
+        <ol class="wa-cards" role="list"></ol>
+      </div>
+      <div class="wa-foot">
+        <svg class="wa-star" aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4">
+          <path d="M20 1V39 M3.55 10.5L36.45 29.5 M3.55 29.5L36.45 10.5"/>
+        </svg>
+        <p id="wa-caption" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== Skills ===== -->
   <section class="section" id="skills" aria-labelledby="h-skills">
     <div class="wrap">
@@ -250,5 +270,6 @@
 </svg>
 
 <script type="module" src="js/site.js?v=32"></script>
+<script type="module" src="js/anatomy.js"></script>
 </body>
 </html>
