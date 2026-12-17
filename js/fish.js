@@ -1,14 +1,4 @@
-// A goldfish that lives in a layer fixed to the viewport and keeps the visitor company.
-//
-// - In the hero it swims a figure-eight through the copy: behind the text on the
-//   left loop (the back canvas is dimmed and sits under the page), in front in the
-//   open water on the right. Crossing between the two is the weave.
-// - Past the hero it cruises a loop on the side of the screen, behind the content,
-//   and leans in the direction the visitor scrolls.
-// - When the visitor clicks a button, link or skill, it darts over, turns to
-//   face the thing and noses up to it for a moment. In-page links send it to the
-//   section heading they jump to.
-//
+// The Skills goldfish moves between the tank and the selected skill.
 // Motion is steering, not keyframes: the head turns toward a target at a limited
 // rate and eases its speed; the body is a spine that follows the head's own trail.
 
@@ -402,7 +392,7 @@ function drawSchool(surface, sprites, water, time, narrow) {
 
 /* ---------------- the companion ---------------- */
 
-export function createFish({ back, front, heroCopy, reduce = false }) {
+export function createFish({ back, front, reduce = false }) {
   const still = reduce;
   const surfaces = [back, front].flatMap((canvas) => {
     const ctx = canvas.getContext("2d");
@@ -422,9 +412,8 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
   let restTimer = 0;
   let reside = false; // stay beside a selected tank object until something else is picked
   let blowFor = null, blowUntil = 0; const bubbles = []; // a few bubbles once it reaches a button
-  const hero = heroCopy.closest(".hero") || heroCopy;
-  const wrap = heroCopy.closest(".wrap");
   const tank = document.getElementById("tank");
+  const wrap = tank.closest(".wrap");
   let size = 1, sizeGoal = 1; // the fish shrinks to fit the side lane
   let loopT = 0.4, scrollV = 0, lastScroll = scrollY, lastScrollT = performance.now();
 
@@ -460,35 +449,22 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
 
   // The loop the fish follows when nothing has its attention, in viewport coordinates.
   function loopFrame() {
-    const c = heroCopy.getBoundingClientRect();
-    const inHero = c.bottom > VH * 0.45;
-    const wide = VW - c.right > 260;
-    if (inHero) {
-      const cx = wide ? c.left + c.width * 0.92 : c.left + c.width * 0.5;
-      const A = wide ? Math.min(c.width * 0.78, VW - cx - L * 1.4) : Math.min(c.width * 0.46, VW * .5 - L * .74);
-      const cy = c.top + c.height * 0.52;
-      const water = wide
-        ? { left: c.right + 22, right: VW - 18, top: Math.max(52, cy + 28), bottom: Math.min(c.bottom + 38, VH - 14) }
-        : { left: c.left, right: c.right, top: c.bottom + 12, bottom: Math.min(hero.getBoundingClientRect().bottom - 10, VH - 10) };
-      return { inHero, cx, cy, A, B: Math.min(c.height * 0.42, VH * 0.4) / 0.3536,
-        split: wide ? cx + L * 0.2 : Infinity, water };
-    }
     // The skills tank: when it fills the middle of the screen, swim inside it.
     const tk = tank && tank.getBoundingClientRect();
     if (tk && tk.top < VH * 0.6 && tk.bottom > VH * 0.4) {
       const clearance = Math.max(tk.width * .12, tk.width * .5 - L * .76);
       const water = { left: tk.left + 12, right: tk.right - 12,
         top: Math.max(tk.top + 12, 52), bottom: Math.min(tk.top + tk.height * .38, VH - 12) };
-      return { inHero, inTank: true, cx: tk.left + tk.width / 2, cy: tk.top + tk.height * 0.34,
+      return { inTank: true, cx: tk.left + tk.width / 2, cy: tk.top + tk.height * 0.34,
         A: Math.min(tk.width * .36, clearance), B: (tk.height * 0.2) / 0.3536, front: true, split: Infinity, water };
     }
-    // Past the hero: an upright figure-eight in the empty margin right of the content,
+    // An upright figure-eight in the empty margin right of the content,
     // drawn in front so it stays visible. When that margin is too narrow (tablets,
     // phones) it swims the same lane behind the page instead.
     const contentRight = wrap.getBoundingClientRect().right - parseFloat(getComputedStyle(wrap).paddingRight);
     const lane = VW - contentRight;
     const open = lane >= L * 0.55;
-    return { inHero, upright: true, cx: open ? contentRight + lane / 2 : VW - L * 0.5, cy: VH * 0.55,
+    return { upright: true, cx: open ? contentRight + lane / 2 : VW - L * 0.5, cy: VH * 0.55,
       A: open ? Math.max(L * 0.32, lane * 0.4) : L * 0.4, B: VH * 0.3, front: open, split: Infinity };
   }
   const lemni = (f, tt) => {
@@ -609,11 +585,9 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
       if (trail.length > 600) trail.length = 600;
     }
 
-    // Depth (z): it comes close when it has something's attention, weaves behind the copy
-    // and out in front of it in the hero, and drifts nearer and farther elsewhere.
+    // Come closer when a skill is selected.
     const f = scene;
     const zGoal = mode !== "wander" ? 0.85
-      : f.inHero ? (x > f.split ? 0.92 : 0.2)
       : f.inTank ? 0.5 + 0.38 * Math.sin(clock * 0.33)
       : f.front ? 0.55 + 0.3 * Math.sin(clock * 0.37) : 0.3;
     vz += (Math.max(-0.5, Math.min(0.5, (zGoal - z) * 1.6)) - vz) * Math.min(1, dt * 3);
@@ -624,7 +598,7 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
     const cx = Math.cos(heading);
     if (Math.abs(cx) > 0.2) bankSign = cx >= 0 ? 1 : -1; // hysteresis: no flip-flop when swimming vertically
     bankS += (bankSign * sideAmt - bankS) * Math.min(1, dt * 3.5); // rolls through when it reverses
-    layer = mode !== "wander" ? "front" : f.inHero ? (z > 0.55 ? "front" : "back") : (f.front ? "front" : "back");
+    layer = mode !== "wander" ? "front" : (f.front ? "front" : "back");
     if (blowFor) {
       if (now > blowUntil || target !== blowFor) blowFor = null;
       else if (mode === "look") { blowFor = null; for (let k = 0; k < 3; k++) bubbles.push({ x: x + Math.cos(heading) * L * .08, y: y - L * .02, r: L * (.022 + k * .009), age: -k * .22, life: 1.5, drift: (k - 1) * .6 }); }
@@ -649,8 +623,7 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
     }
     if (sprites && scene.water) {
       schoolTime += dt;
-      const restOffset = still && scene.inHero && scene.split === Infinity ? 1.15 : 0;
-      drawSchool(scene.inTank ? foreground : background, sprites, scene.water, schoolTime + restOffset, VW < 720);
+      drawSchool(scene.inTank ? foreground : background, sprites, scene.water, schoolTime, VW < 720);
     }
 
     if (trail.length < 2) return;
@@ -663,12 +636,7 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
     }
     const finRoom = L * .94 + 2;
     dirty.push([left - finRoom, top - finRoom, right + finRoom, bottom + finRoom]);
-    // The narrow hero has no side lane. Keep the lead's silhouette quiet behind the bio.
     canvas.save();
-    if (scene.inHero && scene.split === Infinity && layer === "back") {
-      const clearance = y - scene.water.top;
-      canvas.globalAlpha *= Math.max(.64, Math.min(1, .64 + clearance * .014));
-    }
     drawFish(canvas, spine, L, phase, bankS);
     canvas.restore();
 
@@ -697,11 +665,18 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
     render(wave, scene, dt);
     raf = requestAnimationFrame(frame);
   }
-  const start = () => { if (still || raf || document.hidden) return; last = 0; raf = requestAnimationFrame(frame); };
+  let inView = false;
+  const start = () => { if (!inView || still || raf || document.hidden) return; last = 0; raf = requestAnimationFrame(frame); };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (inView) start(); else stop();
+  }, { rootMargin: "80px" }).observe(document.getElementById("skills"));
 
   // attention: buttons, links and skills
   document.addEventListener("click", (e) => {
+    if (!e.target.closest("#skills")) return;
     const sk = e.target.closest("[data-skill]");
     const obj = sk && document.querySelector(`.tank-obj[data-skill="${sk.dataset.skill}"]`);
     if (obj) {
@@ -744,15 +719,9 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
     render(0.4, scene);
   }
   function restPose() {
-    const f = loopFrame(), t = f.inHero && f.split === Infinity ? .99 : .15;
-    if (f.inHero && f.split === Infinity && f.water.bottom - f.water.top >= 42) {
-      const px = f.water.left + (f.water.right - f.water.left) * .53;
-      const py = (f.water.top + f.water.bottom) / 2;
-      pose(px, py, 0, false, 1, f);
-      return;
-    }
+    const f = loopFrame(), t = .15;
     const p = lemni(f, t), q = lemni(f, t + .15);
-    pose(p[0], p[1], Math.atan2(q[1] - p[1], q[0] - p[0]), f.inHero ? p[0] > f.split : f.front, f.inTank || f.upright ? .62 : 1, f);
+    pose(p[0], p[1], Math.atan2(q[1] - p[1], q[0] - p[0]), f.front, f.inTank || f.upright ? .62 : 1, f);
   }
   function placeBeside(el) {
     const a = aimPoint(el);
@@ -769,7 +738,7 @@ export function createFish({ back, front, heroCopy, reduce = false }) {
     let t; addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(restPose, 160); }, { passive: true });
     return { blow() {} };
   }
-  // start on the open-water side of the hero, heading into the loop
+  // Enter the tank on the swimming loop.
   const f0 = loopFrame();
   [x, y] = lemni(f0, loopT);
   const ahead = lemni(f0, loopT + 0.05);

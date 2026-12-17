@@ -1,65 +1,26 @@
-import { nameSVG } from "./script-name.js?v=32";
 import { initTank } from "./tank.js?v=32";
-import { createFish } from "./fish.js?v=32";
 import { initChess } from "./chess.js?v=32";
-import { initWater } from "./water.js?v=32";
-import { initExperience } from "./experience.js?v=32";
-import { initGauge } from "./gauge.js?v=32";
+import { initExperience } from "./experience.js?v=33";
+import { chime } from "./sound.js?v=33";
 
 const EMAIL = "nguy1051@purdue.edu";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-/* ---------- Handwritten name ---------- */
-const CHROME = `<linearGradient id="g-ink" x1="0" y1="-92" x2="0" y2="48" gradientUnits="userSpaceOnUse">
-  <stop offset="0" stop-color="#8c969e"/><stop offset=".4" stop-color="#3b444c"/><stop offset=".5" stop-color="#12181d"/>
-  <stop offset=".6" stop-color="#aab4bb"/><stop offset="1" stop-color="#58626a"/></linearGradient>`;
+initExperience();
 
-function paint(svg, paths, { width = 5, id = "g-ink" } = {}) {
-  // The outer group's bbox includes the inner skew, so the viewBox hugs the slanted ink.
-  svg.innerHTML = `<defs>${CHROME.replace('id="g-ink"', `id="${id}"`)}</defs><g class="ink"><g transform="skewX(-12)">${paths
-    .map((d) => `<path d="${d}" stroke="url(#${id})" stroke-width="${width}"/>`).join("")}</g></g>`;
-  const box = svg.querySelector("g.ink").getBBox();
-  const pad = width / 2 + 3;
-  svg.setAttribute("viewBox", `${(box.x - pad).toFixed(1)} ${(box.y - pad).toFixed(1)} ${(box.width + pad * 2).toFixed(1)} ${(box.height + pad * 2).toFixed(1)}`);
-  return $$("path", svg);
-}
-
-function draw(paths, { total = 3600, gap = 140, delay = 0 } = {}) {
-  const lens = paths.map((p) => p.getTotalLength());
-  const sum = lens.reduce((a, b) => a + b, 0);
-  let t = delay;
-  paths.forEach((p, i) => {
-    const L = lens[i];
-    p.style.strokeDasharray = `${L} ${L}`;
-    p.style.strokeDashoffset = reduce ? "0" : String(L);
-    if (reduce) return;
-    const dur = (total - gap * (paths.length - 1)) * (L / sum);
-    p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: dur, delay: t, easing: "cubic-bezier(.42,.08,.36,1)", fill: "forwards" });
-    t += dur + gap;
-  });
-  return t;
-}
-
-const nameSvg = $("#name-svg");
-if (nameSvg) {
-  const { paths } = nameSVG();
-  const els = paint(nameSvg, paths, { width: 5 });
-  draw(els, { total: 3800, delay: 250 });
-}
-const rise = () => $$("[data-rise]").forEach((el) => el.classList.add("risen"));
-// The introduction and links are there at once; the name writes itself above them.
-reduce ? rise() : requestAnimationFrame(() => requestAnimationFrame(rise));
-
-/* ---------- Hero water ---------- */
-initWater({ reduce });
-
-/* ---------- Goldfish ---------- */
-// Decorative companion. Under reduced motion it rests in one pose and moves only
-// by repositioning instantly beside whatever is clicked.
-const heroCopy = $(".hero-copy");
-const fish = heroCopy && $("#fish-back") ? createFish({ back: $("#fish-back"), front: $("#fish-front"), heroCopy, reduce }) : null;
+// The companion lives in Skills. Defer its canvas work until the tank is near.
+const skills = $("#skills");
+let fish;
+const tankObserver = new IntersectionObserver(async ([entry]) => {
+  document.body.classList.toggle("tank-active", entry.isIntersecting);
+  if (entry.isIntersecting && !fish) {
+    const { createFish } = await import("./fish.js?v=33");
+    fish ??= createFish({ back: $("#fish-back"), front: $("#fish-front"), reduce });
+  }
+}, { rootMargin: "80px" });
+tankObserver.observe(skills);
 
 /* ---------- Copy email ---------- */
 // A label that changes meaning arrives through a short blur, not a snap.
@@ -77,21 +38,21 @@ $$("[data-copy-email]").forEach((btn) => {
     clearTimeout(timer);
     if (!btn.classList.contains("copied")) swap(btn, "Copied");
     btn.classList.add("copied");
-    fish?.blow(btn);
+    chime(2, true);
     timer = setTimeout(() => { swap(btn, label); btn.classList.remove("copied"); }, 2000);
   });
 });
 
 /* ---------- Nav ---------- */
-const links = $("#nav-links");
+
 // Picking a section moves focus to its heading as well as scrolling there.
-$$('#nav-links a, .hero a[href^="#"]').forEach((a) => a.addEventListener("click", () => {
+$$('#nav-links a:not([href="#experience"])').forEach((a) => a.addEventListener("click", () => {
   const heading = $(`${a.getAttribute("href")} .section-title`);
   if (heading) setTimeout(() => heading.focus({ preventScroll: true }), 0);
 }));
 // Active link: the last section whose top has passed 40% of the viewport.
 const navMap = new Map($$("#nav-links a").map((a) => [a.getAttribute("href").slice(1), a]));
-const sections = $$("main > section[id]");
+const sections = $$("#experience, main > .section[id]");
 let navTick = false, current = null;
 function markNav() {
   navTick = false;
@@ -106,14 +67,31 @@ addEventListener("scroll", () => { if (!navTick) { navTick = true; requestAnimat
 addEventListener("resize", markNav);
 markNav();
 
-/* ---------- Depth gauge ---------- */
-initGauge();
-
-/* ---------- Experience timeline ---------- */
-initExperience({ reduce });
+// Carry the stagger from the index into the sections below it.
+if (!reduce && window.IntersectionObserver) {
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      reveal.unobserve(entry.target);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
+      const parts = $$(".section-title, .university, .credentials > div, .contact-email, .contact-actions", entry.target);
+      parts.forEach((part, i) => part.animate([
+        { opacity: 0, transform: "translateY(18px)" },
+        { opacity: 1, transform: "none" }
+      ], { duration: 600, delay: 65 * i, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "backwards" }));
+    }
+  }, { rootMargin: "0px 0px -6%" });
+  $$("main > .section").forEach(section => reveal.observe(section));
+}
 
 /* ---------- Skills tank ---------- */
 initTank({ reduce });
+skills.addEventListener("click", event => {
+  const skill = event.target.closest("[data-skill]")?.dataset.skill;
+  if (!skill) return;
+  const index = $$(".chip", skills).findIndex(button => button.dataset.skill === skill);
+  if (index >= 0) chime(index, true);
+});
 
 /* ---------- Chess (live) ---------- */
 initChess();

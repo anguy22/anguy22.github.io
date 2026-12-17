@@ -1,148 +1,348 @@
-// Experience as one line through the roles, drawn like ink from a pen. The line
-// wavers a little between stops, the way a hand does, and makes one round loop
-// each time the story goes back to Boise (the Micron summers). A stop lights when
-// the pen reaches it.
-//
-// Pinned: the section holds still under the nav while the visitor scrolls, and
-// scrolling draws the line from the first stop to the last. If the roles (and, on
-// wide screens, the Purdue tile beside them) do not fit the screen, the section
-// scrolls normally instead and the pen tip rides 62% of the way down the screen.
-// On narrow screens the Purdue tile moves below the pinned part.
-// Under reduced motion the line is drawn in full and every stop is lit.
+import { chime } from "./sound.js?v=33";
 
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+const mobile = matchMedia("(max-width: 760px)");
+const ease = "cubic-bezier(.16, 1, .3, 1)";
+const pad = n => String(n).padStart(2, "0");
 
-export function initExperience({ reduce } = {}) {
-  const scroller = document.getElementById("xp-scroll");
-  const frame = scroller?.querySelector(".xp-frame");
-  const layout = frame?.querySelector(".xp-layout");
-  const run = document.getElementById("xp-run");
-  const svg = document.getElementById("xp-ink");
-  const list = document.getElementById("xp-list");
-  const after = document.getElementById("xp-after");
-  const purdue = layout?.querySelector(".xp-purdue");
-  if (!scroller || !frame || !layout || !run || !svg || !list) return;
-  const steps = [...list.querySelectorAll(".xp-step")];
-  if (steps.length < 2) return;
-  run.classList.add("is-inked");
-  scroller.style.setProperty("--n", steps.length);
+export function initExperience() {
+  const root = document.querySelector(".folio");
+  const find = selector => root.querySelector(selector);
+  const stage = find(".stage"), grid = find(".folio-grid");
+  const intro = find(".intro"), foot = find(".index-foot");
+  const row = find(".posters"), landing = find(".landing"), details = find(".details");
+  const roles = [...root.querySelectorAll(".role")];
+  const total = roles.length;
+  const markers = find(".markers");
+  const [previous, next] = root.querySelectorAll(".detail-foot > button");
+  const scale = find(".scale");
+  const nav = document.getElementById("nav");
+  const ruler = Array.from({ length: 101 }, () => scale.appendChild(document.createElement("i")));
+  const label = i => roles[i].dataset.label;
+  const wrap = i => (i + total) % total;
+  let active = 0, visible = 0, pinned = false, progress = 0, travel = 1;
+  let flight, origin, destination, startHeight;
+  let tick = 0, focusAfter = null;
+  let settleTimer, previousY = scrollY, movingDown = true;
 
-  let samples = [], total = 0, pins = [], ink, bead, lastLen = -1;
-  let pinned = false, travel = 1, stickyTop = 0;
-
-  // A loop at depth y: the line comes down, swings once around a circle on its
-  // right (down, out, up and over) and carries on down from the same point.
-  function loop(x, y, R) {
-    const pts = [];
-    for (let i = 0; i <= 72; i++) {
-      const a = Math.PI - (Math.PI * 2 * i) / 72;
-      pts.push([x + R + R * Math.cos(a), y + R * Math.sin(a)]);
-    }
-    return pts.map(([px, py]) => `L${px.toFixed(1)} ${py.toFixed(1)}`).join(" ");
+  function animate(el, frames, duration, delay = 0) {
+    if (motion.matches) return el.animate(frames, { duration, delay, easing: ease, fill: "backwards" });
   }
 
-  function draw() {
-    const box = run.getBoundingClientRect();
-    const narrow = innerWidth <= 860;
-    const R = narrow ? 11 : 20, sway = narrow ? 5 : 8;
-    pins = steps.map((li) => {
-      const r = li.querySelector(".xp-pin").getBoundingClientRect();
-      return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 };
+  // The articles are the source for both the artwork index and the reader.
+  const cards = roles.map((role, i) => {
+    const li = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = "#experience";
+    link.className = "poster";
+    const name = document.createElement("span");
+    name.className = "plate-name";
+    name.append(label(i), foot.querySelector("svg").cloneNode(true));
+    const print = document.createElement("span");
+    print.className = "print";
+    const img = role.querySelector("img").cloneNode();
+    img.alt = "";
+    img.sizes = "(max-width: 760px) 70vw, (max-width: 1644px) 18vw, 292px";
+    img.loading = mobile.matches && i > 1 ? "lazy" : "eager";
+    print.append(img);
+    const handles = document.createElement("span");
+    handles.className = "handles";
+    handles.setAttribute("aria-hidden", "true");
+    for (const x of [0,50,100]) for (const y of [0,50,100]) {
+      if (x === 50 && y === 50) continue;
+      const dot = handles.appendChild(document.createElement("i"));
+      dot.style.left = x + "%";
+      dot.style.top = y + "%";
+    }
+    link.append(name, print, handles);
+    li.append(link);
+    row.append(li);
+    link.addEventListener("pointerenter", e => {
+      if (e.pointerType !== "touch" && !progress) li.classList.add("lit");
     });
-    const x = pins[0].x;
-    let d = `M${x} ${pins[0].y.toFixed(1)}`;
-    for (let i = 1; i < pins.length; i++) {
-      const y0 = pins[i - 1].y, y1 = pins[i].y, D = y1 - y0;
-      if (steps[i].hasAttribute("data-loop") && D > R * 4) {
-        const top = (y0 + D * 0.5 - R).toFixed(1);
-        d += ` L${x} ${top} ${loop(x, +top, R)} L${x} ${y1.toFixed(1)}`;
-      } else {
-        // a hand's small waver, alternating sides
-        const s = i % 2 ? sway : -sway;
-        d += ` C${x + s} ${(y0 + D * 0.35).toFixed(1)} ${x - s} ${(y0 + D * 0.65).toFixed(1)} ${x} ${y1.toFixed(1)}`;
+    link.addEventListener("pointerleave", () => li.classList.remove("lit"));
+    link.addEventListener("focus", () => {
+      if (link.matches(":focus-visible")) {
+        li.classList.add("lit");
+        wave((i + .5) / total);
       }
-    }
-
-    svg.setAttribute("viewBox", `0 0 ${box.width.toFixed(0)} ${box.height.toFixed(0)}`);
-    svg.innerHTML = `<path class="xp-ghost" d="${d}"/><path class="xp-line" d="${d}"/><circle class="xp-bead" r="${narrow ? 4.5 : 5.5}"/>`;
-    ink = svg.querySelector(".xp-line");
-    bead = svg.querySelector(".xp-bead");
-
-    // Sample the line once: for any depth, how much ink reaches it.
-    total = ink.getTotalLength();
-    samples = [];
-    let maxY = -Infinity;
-    for (let s = 0; s <= total; s += 3) {
-      const p = ink.getPointAtLength(s);
-      maxY = Math.max(maxY, p.y);
-      samples.push({ s, x: p.x, y: p.y, maxY });
-    }
-    const end = ink.getPointAtLength(total);
-    samples.push({ s: total, x: end.x, y: end.y, maxY: Math.max(maxY, end.y) });
-    ink.style.strokeDasharray = `${total} ${total}`;
-    lastLen = -1;
-  }
-
-  // The first sample whose depth reaches y (the line climbs inside a loop).
-  function lengthAt(y) {
-    let lo = 0, hi = samples.length - 1;
-    if (y <= samples[0].maxY) return 0;
-    if (y >= samples[hi].maxY) return hi;
-    while (lo < hi) { const m = (lo + hi) >> 1; if (samples[m].maxY < y) lo = m + 1; else hi = m; }
-    return lo;
-  }
-
-  let tick = false;
-  function update() {
-    tick = false;
-    if (!samples.length) return;
-    let tipY;
-    if (reduce) tipY = Infinity;
-    else if (pinned) {
-      // hold a moment at each end, draw in between
-      const p = clamp((stickyTop - scroller.getBoundingClientRect().top) / travel);
-      const q = clamp((p - 0.04) / 0.88);
-      tipY = pins[0].y + (pins[pins.length - 1].y - pins[0].y) * q;
-    } else tipY = innerHeight * 0.62 - run.getBoundingClientRect().top;
-
-    const sm = samples[lengthAt(tipY)];
-    const len = tipY === Infinity ? total : sm.s;
-    if (Math.abs(len - lastLen) > 0.5) {
-      lastLen = len;
-      ink.style.strokeDashoffset = (total - len).toFixed(1);
-      const moving = !reduce && len > 0 && len < total - 1;
-      bead.classList.toggle("on", moving);
-      if (moving) { bead.setAttribute("cx", sm.x.toFixed(1)); bead.setAttribute("cy", sm.y.toFixed(1)); }
-    }
-    let current = -1;
-    steps.forEach((li, k) => {
-      const reached = tipY >= pins[k].y - 1;
-      li.classList.toggle("is-reached", reached);
-      if (reached) current = k;
     });
-    steps.forEach((li, k) => li.classList.toggle("is-current", k === current));
+    link.addEventListener("blur", () => li.classList.remove("lit"));
+    link.addEventListener("click", e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      open(i);
+    });
+    const marker = document.createElement("button");
+    marker.type = "button";
+    marker.setAttribute("aria-label", label(i));
+    marker.addEventListener("click", () => change(i));
+    markers.append(marker);
+    return { li, link, name, print, img, handles, marker };
+  });
+  root.classList.add("enhanced");
+  const count = find(".index-count");
+  function updateCount() {
+    count.textContent = mobile.matches ? `( ${pad(visible + 1)} / ${pad(total)} )` : `( 01 – ${pad(total)} )`;
   }
 
-  function arrange() {
-    // the Purdue tile: beside the roles when wide, below the pinned part when narrow
-    const narrow = innerWidth <= 860;
-    if (purdue && after) {
-      if (narrow && purdue.parentElement !== after) after.append(purdue);
-      if (!narrow && purdue.parentElement !== layout) layout.append(purdue);
+  function change(i, play = true) {
+    const old = active;
+    active = wrap(i);
+    roles.forEach((role, n) => {
+      role.classList.toggle("current", n === active);
+      const marker = cards[n].marker;
+      if (n === active) marker.setAttribute("aria-current", "true");
+      else marker.removeAttribute("aria-current");
+    });
+    previous.querySelector("span").textContent = label(wrap(active - 1));
+    next.querySelector("span").textContent = label(wrap(active + 1));
+    find(".position").textContent = `( ${pad(active + 1)} / ${pad(total)} )`;
+    if (old === active || !play) return;
+    if (mobile.matches) browse(active, true);
+    chime(active);
+    const reverse = active === wrap(old - 1);
+    animate(find(".current .art"), [
+      { clipPath: reverse ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0 0 0)" }
+    ], 580);
+    animate(find(".current .art img"), [{ transform: "scale(1.14)" }, { transform: "none" }], 760);
+    const text = find(".current .role-text");
+    animate(text, [{ opacity: 0 }, { opacity: 1 }], 380);
+    animate(text.querySelector("h2"), [{ transform: "translateY(12px)" }, { transform: "none" }], 440);
+    prepareFlight();
+  }
+  change(0, false);
+  previous.onclick = () => change(active - 1);
+  next.onclick = () => change(active + 1);
+  document.addEventListener("keydown", e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!details.contains(e.target)) {
+      if (e.target !== document.body || details.inert) return;
+      const box = details.getBoundingClientRect();
+      if (box.top > innerHeight / 2 || box.bottom < innerHeight / 2) return;
     }
-    scroller.classList.add("is-pinned");
-    pinned = !reduce && layout.offsetHeight <= frame.clientHeight;
-    scroller.classList.toggle("is-pinned", pinned);
-    stickyTop = parseFloat(getComputedStyle(frame).top) || 0;
-    travel = Math.max(1, scroller.offsetHeight - frame.offsetHeight);
-    draw();
-    update();
+    if (e.key === "Escape") return close();
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    if (e.target.closest(".topic-list")) return;
+    e.preventDefault();
+    change(active + (e.key === "ArrowLeft" ? -1 : 1));
+    cards[active].marker.focus({ preventScroll: true });
+  });
+  let touch;
+  details.addEventListener("touchstart", e => { touch = e.touches[0]; }, { passive: true });
+  details.addEventListener("touchend", e => {
+    if (!touch || e.target.closest("button,a")) return;
+    const end = e.changedTouches[0], dx = end.clientX - touch.clientX;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 1.7 * Math.abs(end.clientY - touch.clientY)) change(active - Math.sign(dx));
+    touch = null;
+  }, { passive: true });
+
+  // Each Micron topic swaps only the editorial illustration and the short caption.
+  const topics = [...root.querySelectorAll(".topic-list button")];
+  const notes = [...root.querySelectorAll(".subjects p")];
+  const original = roles[0].querySelector("img").cloneNode();
+  function topic(i, play) {
+    topics.forEach((button, n) => {
+      button.setAttribute("aria-pressed", String(n === i));
+      notes[n].classList.toggle("shown", n === i);
+    });
+    const box = roles[0].querySelector(".art");
+    const img = original.cloneNode();
+    const { image, alt } = topics[i].dataset;
+    if (image) {
+      img.alt = alt;
+      img.srcset = [320,640,960].map(w => `img/${image}-${w}.webp ${w}w`).join(", ");
+      img.src = `img/${image}-640.webp`;
+    }
+    box.replaceChildren(img);
+    if (!play) return;
+    chime(i + 1, true);
+    animate(img, [{ clipPath: "inset(100% 0 0 0)", transform: "scale(1.08)" },
+      { clipPath: "inset(0 0 0 0)", transform: "none" }], 480);
+    animate(notes[i], [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 360);
+  }
+  notes[0].classList.add("shown");
+  topics.forEach((button, i) => button.onclick = () => topic(i, true));
+
+  // A ripple travels across the instrument scale underneath the prints.
+  let lastWave = 0;
+  function wave(at) {
+    if (!motion.matches) return;
+    ruler.forEach((bar, i) => {
+      const d = Math.abs(i / 100 - at);
+      if (d > .24) return;
+      bar.getAnimations().forEach(a => a.cancel());
+      bar.animate([{ transform: "scaleY(1)" }, { transform: `scaleY(${1 + (1 - d / .24) * 2})`, offset: .28 },
+        { transform: "scaleY(1)" }], { delay: d * 700, duration: 520, easing: "ease-out" });
+    });
+  }
+  landing.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch" || progress > 0 || e.timeStamp - lastWave < 95) return;
+    lastWave = e.timeStamp;
+    wave((e.clientX - grid.offsetLeft) / grid.clientWidth);
+  });
+
+  // On small screens the filmstrip has its own horizontal scroll and snap.
+  function browse(i, instant = false) {
+    visible = wrap(i);
+    const left = cards[visible].li.offsetLeft - cards[0].li.offsetLeft;
+    row.scrollTo({ left, behavior: instant || !motion.matches ? "instant" : "smooth" });
+    updateCount();
+  }
+  root.querySelectorAll(".stepper button").forEach((button, i) => {
+    button.onclick = () => { browse(visible + (i ? 1 : -1)); chime(visible, true); };
+  });
+  row.addEventListener("scroll", () => {
+    if (!mobile.matches || progress) return;
+    const stride = cards[1].li.offsetLeft - cards[0].li.offsetLeft;
+    visible = Math.max(0, Math.min(total - 1, Math.round(row.scrollLeft / stride)));
+    updateCount();
+  }, { passive: true });
+
+  // Cache both boxes on layout changes. The moving image keeps its aspect
+  // ratio even when it lands in a wide, cropped mobile frame.
+  function prepareFlight() {
+    flight?.remove();
+    if (!pinned) return;
+    const card = cards[active];
+    const base = grid.getBoundingClientRect();
+    const source = card.li.getBoundingClientRect();
+    const target = roles[active].querySelector(".art").getBoundingClientRect();
+    startHeight = card.print.offsetHeight;
+    origin = { x: source.left - base.left, y: source.top - base.top + card.name.offsetHeight, w: source.width };
+    destination = { x: target.left - base.left, y: target.top - base.top, w: target.width, h: target.height };
+    flight = card.img.cloneNode();
+    flight.className = "flying-print";
+    flight.loading = "eager";
+    flight.sizes = original.sizes;
+    flight.style.width = origin.w + "px";
+    flight.style.height = startHeight + "px";
+    flight.hidden = true;
+    grid.append(flight);
   }
 
-  addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
-  let rt = 0;
-  const rearrange = () => { clearTimeout(rt); rt = setTimeout(arrange, 80); };
-  addEventListener("resize", rearrange);
-  document.fonts?.ready.then(arrange);
-  arrange();
+  function measure() {
+    root.classList.toggle("pinned", motion.matches);
+    pinned = motion.matches && stage.offsetHeight + nav.offsetHeight <= innerHeight + 2;
+    root.classList.toggle("pinned", pinned);
+    root.style.setProperty("--lead", landing.offsetHeight + "px");
+    travel = root.offsetHeight - stage.offsetHeight;
+    updateCount();
+    prepareFlight();
+    paint();
+  }
+
+  const limit = x => Math.max(0, Math.min(1, x));
+  function paint() {
+    tick = 0;
+    const old = progress;
+    progress = pinned ? limit(scrollY / travel) : 0;
+    // At rest the controls have their natural document positions. That keeps
+    // browser focus scrolling from pulling a sticky control back into the intro.
+    root.classList.toggle("moving", pinned && scrollY > 0 && scrollY < travel - 1);
+    root.classList.toggle("arrived", pinned && scrollY >= travel - 1);
+    if (progress > 0 && old === 0) {
+      cards.forEach(card => card.li.classList.remove("lit"));
+      if (mobile.matches && visible !== active) change(visible, false);
+      prepareFlight();
+    }
+    const p = limit((progress - .035) / .89);
+    const t = p * p * (3 - 2 * p);
+    const reading = pinned && p >= .5;
+    landing.inert = reading;
+    details.inert = pinned && !reading;
+    const fade = limit(p * 2.4);
+    intro.style.opacity = foot.style.opacity = 1 - fade;
+    intro.style.transform = `translateY(${-38 * fade}px)`;
+    cards.forEach(({ link }, i) => {
+      const peel = limit(p * 2.5 - .075 * Math.abs(active - i));
+      link.style.opacity = i === active && p > 0 ? 0 : 1 - peel;
+      link.style.transform = p ? `translateY(${(i % 2 ? 85 : -85) * peel}px)` : "";
+    });
+    const enter = pinned ? limit((p - .32) / .58) : 1;
+    details.style.opacity = enter;
+    if (flight) {
+      flight.hidden = !p || p >= 1;
+      const scale = 1 + (destination.w / origin.w - 1) * t;
+      const cut = Math.max(0, (startHeight - destination.h / scale) / 2) * t;
+      const x = origin.x + (destination.x - origin.x) * t;
+      const y = origin.y + (destination.y - origin.y) * t - cut * scale;
+      flight.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+      flight.style.clipPath = `inset(${cut}px 0)`;
+    }
+    for (const role of roles) role.querySelector(".art").style.opacity = pinned && p < 1 ? 0 : 1;
+    nav.style.setProperty("--spin", (t * 135) + "deg");
+    if (focusAfter && (!pinned || (focusAfter === "detail" ? p === 1 : !p))) {
+      const target = focusAfter === "detail" ? find(".current h2") : cards[active].link;
+      target.focus({ preventScroll: true });
+      focusAfter = null;
+    }
+  }
+  function schedule() {
+    if (!tick && (scrollY <= travel + 50 || progress < 1 || focusAfter)) tick = requestAnimationFrame(paint);
+  }
+  function open(i) {
+    if (mobile.matches) browse(i, true);
+    change(i, false);
+    if (!i) topic(0, false);
+    chime(i);
+    focusAfter = "detail";
+    if (location.hash !== "#experience") history.pushState(null, "", "#experience");
+    find("#experience").scrollIntoView({ behavior: motion.matches ? "smooth" : "instant" });
+    schedule();
+  }
+  function close() {
+    chime(0, true);
+    if (mobile.matches) browse(active, true);
+    focusAfter = "index";
+    if (location.hash !== "#top") history.pushState(null, "", "#top");
+    scrollTo({ top: 0, behavior: motion.matches ? "smooth" : "instant" });
+    schedule();
+  }
+  find(".index-foot a").onclick = e => { e.preventDefault(); open(mobile.matches ? visible : 0); };
+  find(".detail-head a").onclick = e => { e.preventDefault(); close(); };
+  nav.querySelector('[href="#experience"]').onclick = e => { e.preventDefault(); open(active); };
+  addEventListener("scroll", () => {
+    clearTimeout(settleTimer);
+    movingDown = scrollY > previousY;
+    previousY = scrollY;
+    schedule();
+  }, { passive: true });
+  // Let a short wheel gesture finish the reveal instead of stranding the
+  // reader between two views. Leave native scrolling alone beyond the stage.
+  addEventListener("scrollend", () => {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      if (!pinned || scrollY <= .035 * travel || scrollY >= .93 * travel) return;
+      scrollTo({ top: movingDown ? travel : 0, behavior: "smooth" });
+    }, 120);
+  });
+  addEventListener("resize", measure);
+  motion.addEventListener("change", measure);
+  measure();
+  document.fonts.ready.then(measure);
+  if (location.hash === "#experience") find("#experience").scrollIntoView({ behavior: "instant" });
+
+  if (!motion.matches || scrollY > 0 || location.hash && location.hash !== "#top") return;
+  const entrance = [];
+  function show(el, frames, duration, delay) {
+    entrance.push(animate(el, frames, duration, delay));
+  }
+  const rise = [{ opacity: 0, transform: "translateY(15px)" }, { opacity: 1, transform: "none" }];
+  show(intro, rise, 640, 20);
+  cards.forEach(({ name, print, img, handles }, i) => {
+    const delay = 220 + 105 * i;
+    show(print, [{ clipPath: "inset(100% 0 0 0)", transform: "translateY(30px)" },
+      { clipPath: "inset(0 0 0 0)", transform: "none" }], 600, delay);
+    show(img, [{ transform: "scale(1.2)" }, { transform: "scale(1)" }], 960, delay);
+    show(name, rise, 420, delay + 360);
+    show(handles, [{ opacity: 0 }, { opacity: 1, offset: .11 }, { opacity: 1, offset: .72 }, { opacity: 0 }], 880, delay + 530);
+    for (const square of handles.children) show(square, [{ transform: "scale(0)" }, { transform: "none" }], 180, delay + 530);
+  });
+  show(foot, [{ opacity: 0 }, { opacity: 1 }], 520, 680);
+  ruler.forEach((bar, i) => show(bar, [{ transform: "scaleY(0)" }, { transform: "scaleY(2.2)", offset: .56 }, { transform: "scaleY(1)" }], 470, 680 + i * 7));
+  const finish = () => { entrance.forEach(a => a.cancel()); entrance.length = 0; };
+  for (const type of ["pointerdown", "focusin", "scroll"]) window.addEventListener(type, finish, { once: true });
+  motion.addEventListener("change", finish, { once: true });
 }
