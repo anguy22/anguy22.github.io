@@ -172,3 +172,78 @@ if (reduce.matches || !window.IntersectionObserver || !grid.animate) {
   section.addEventListener("pointerdown", finish, { once: true });
   reduce.addEventListener("change", finish, { once: true });
 }
+
+const caption = document.getElementById("wa-caption");
+let selected = -1;
+let hovered = -1;
+let focused = -1;
+
+function highlight() {
+  const active = hovered >= 0 ? hovered : focused >= 0 ? focused : selected;
+  row.classList.toggle("wa-inspecting", active >= 0);
+  cards.forEach((card, i) => card.parentNode.classList.toggle("wa-active", i === active));
+  paths.forEach((path, i) => {
+    path.classList.toggle("wa-active", active === 0 || active === i + 1);
+    path.classList.toggle("wa-dim", active > 0 && active !== i + 1);
+  });
+}
+
+function select(index) {
+  selected = index;
+  cards.forEach((card, i) => {
+    if (!items[i].href) card.setAttribute("aria-expanded", String(i === selected));
+  });
+  caption.textContent = items[selected]?.caption || "";
+  highlight();
+}
+
+cards.forEach((card, i) => {
+  const li = card.parentNode;
+  li.addEventListener("pointerenter", e => {
+    if (e.pointerType === "touch") return;
+    hovered = i;
+    highlight();
+  });
+  li.addEventListener("pointerleave", () => {
+    hovered = -1;
+    highlight();
+  });
+  card.addEventListener("focus", () => {
+    if (!card.matches(":focus-visible")) return;
+    hovered = -1;
+    focused = i;
+    highlight();
+    if (narrow.matches) card.scrollIntoView({ block: "nearest", inline: "start", behavior: "instant" });
+  });
+  card.addEventListener("blur", () => {
+    focused = -1;
+    highlight();
+  });
+  if (!items[i].href) {
+    card.setAttribute("aria-controls", caption.id);
+    card.setAttribute("aria-expanded", "false");
+    card.addEventListener("click", () => {
+      if (narrow.matches) li.scrollIntoView({ inline: "start", block: "nearest", behavior: reduce.matches ? "instant" : "smooth" });
+      select(selected === i ? -1 : i);
+    });
+  }
+});
+
+row.addEventListener("keydown", event => {
+  if (event.key === "Escape") select(-1);
+  const index = cards.indexOf(event.target);
+  const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: cards.length - 1 }[event.key];
+  if (cards[next]) {
+    event.preventDefault();
+    cards[next].focus();
+  }
+});
+
+// Swiping away from an open detail should not leave a stale caption.
+if (window.IntersectionObserver) {
+  const visibility = new IntersectionObserver(entries => {
+    if (!narrow.matches || selected < 0) return;
+    if (entries.some(entry => entry.target === cards[selected] && entry.intersectionRatio < .5)) select(-1);
+  }, { root: row, threshold: .5 });
+  cards.forEach(card => visibility.observe(card));
+}

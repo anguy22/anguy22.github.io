@@ -151,3 +151,33 @@ a.wa-card .wa-label::after { content: "↗"; background: none; line-height: .65;
 @media (prefers-reduced-motion: no-preference) {
   .wa-ready .wa-star { animation: wa-turn 24s linear infinite; }
 }
+
+.wa-card:focus-visible { outline: 2px solid white; outline-offset: 5px; border-radius: 0; }
+.wa-ready .wa-active .wa-card { z-index: 2; }
+.wa-ready .wa-active .wa-handles, .wa-lines .wa-active { opacity: 1; }
+.wa-ready .wa-inspecting li:not(.wa-active) .wa-frame { opacity: .4; }
+.wa-lines .wa-dim { opacity: .35; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wa-ready .wa-card { transition: transform .2s var(--ease-out); }
+  .wa-ready .wa-handles, .wa-ready .wa-frame, .wa-ready .wa-lines path { transition: opacity .2s; }
+  .wa-ready .wa-active .wa-card { transform: translateY(-6px); }
+  /* Extend the vertical tangent while the card moves off the baseline. */
+  @media (min-width: 640px) {
+    .wa-cards li { position: relative; }
+    .wa-cards li::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      height: 6px;
+      background: currentColor;
+      transform-origin: bottom;
+      transform: translateX(-50%) scaleY(0);
+      transition: transform .2s var(--ease-out);
+    }
+    .wa-cards li:first-child::after { left: 0; }
+    .wa-ready li.wa-active::after { transform: translateX(-50%) scaleY(1); }
+  }
+}
