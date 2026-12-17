@@ -42,9 +42,13 @@ const cards = items.map(item => {
   img.alt = item.alt;
   img.loading = "lazy";
   img.decoding = "async";
-  img.sizes = "(max-width: 639px) 70vw, (min-width: 1350px) 248px, 18.4vw";
-  img.srcset = [320, 640, 960].map(w => `${item.image}-${w}.webp ${w}w`).join(", ");
-  img.src = item.image + "-640.webp";
+  if (/\.(svg|avif|webp|png|jpe?g)$/i.test(item.image)) {
+    img.src = item.image;
+  } else {
+    img.sizes = "(max-width: 639px) 70vw, (min-width: 1350px) 248px, 18.4vw";
+    img.srcset = [320, 640, 960].map(w => `${item.image}-${w}.webp ${w}w`).join(", ");
+    img.src = item.image + "-640.webp";
+  }
   frame.append(img);
 
   const handles = decorative("wa-handles");
