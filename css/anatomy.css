@@ -144,3 +144,10 @@ a.wa-card .wa-label::after { content: "↗"; background: none; line-height: .65;
   .wa-foot { min-height: 104px; }
   .wa-count { letter-spacing: .025em; }
 }
+
+.wa-handles { opacity: 0; }
+.wa-lines path { stroke-dasharray: 1; }
+@keyframes wa-turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: no-preference) {
+  .wa-ready .wa-star { animation: wa-turn 24s linear infinite; }
+}

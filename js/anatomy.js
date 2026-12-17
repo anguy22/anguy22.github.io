@@ -87,3 +87,88 @@ function drawFan() {
 }
 new ResizeObserver(drawFan).observe(stage);
 drawFan();
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const star = grid.querySelector(".wa-star");
+const entrance = [];
+let observer;
+
+function finish() {
+  observer?.disconnect();
+  entrance.forEach(animation => animation.cancel());
+  entrance.length = 0;
+  grid.style.opacity = "";
+  range(items.length);
+  section.classList.add("wa-ready");
+}
+
+function reveal() {
+  grid.style.opacity = "";
+  const ease = getComputedStyle(section).getPropertyValue("--ease-out").trim();
+  function play(el, frames, duration, delay, easing = ease) {
+    const animation = el.animate(frames, { duration, delay, easing, fill: "backwards" });
+    entrance.push(animation);
+    return animation;
+  }
+  function rise(el, y, delay, duration) {
+    play(el, [
+      { opacity: 0, transform: `translateY(${y}px)` },
+      { opacity: 1, transform: "none" }
+    ], duration, delay);
+  }
+
+  ["horizontal", "vertical"].forEach((axis, index) => {
+    grid.querySelectorAll(".wa-" + axis).forEach((guide, i) => {
+      play(guide, [
+        { transform: index ? "scaleY(0)" : "scaleX(0)" },
+        { transform: "none" }
+      ], 220, (index * 2 + i) * 60);
+    });
+  });
+  range(1);
+  rise(grid.querySelector(".wa-head"), 8, 300, 300);
+  cards.forEach((card, i) => {
+    const start = 500 + 120 * i;
+    const land = start + 420;
+    play(card.querySelector(".wa-frame"), [
+      { clipPath: "inset(100% 0 0 0)", transform: "translateY(24px)" },
+      { clipPath: "inset(0% 0 0 0)", transform: "none" }
+    ], 420, start).onfinish = () => range(i + 1);
+    play(card.querySelector("img"), [{ transform: "scale(1.08)" }, { transform: "none" }], 540, start);
+    rise(card.querySelector(".wa-label"), 4, land + 80, 280);
+
+    const handles = card.querySelector(".wa-handles");
+    play(handles, [
+      { opacity: 0 }, { opacity: 1, offset: .06 }, { opacity: 1, offset: .82 }, { opacity: 0 }
+    ], Math.min(1360, 2400 - land), land, "linear");
+    for (const square of handles.children) {
+      play(square, [{ transform: "scale(0)" }, { transform: "none" }], 150, land);
+    }
+  });
+  if (!narrow.matches) {
+    paths.forEach((path, i) => {
+      play(path, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 800, 1200 + i * 100, "ease-in-out");
+    });
+  }
+  play(star, [
+    { opacity: 0, transform: "rotate(-90deg)" },
+    { opacity: 1, transform: "rotate(0)" }
+  ], 600, 1800).onfinish = finish;
+}
+
+if (reduce.matches || !window.IntersectionObserver || !grid.animate) {
+  finish();
+} else {
+  grid.style.opacity = 0;
+  observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting &&
+      (entry.intersectionRatio >= .3 || entry.boundingClientRect.height * .3 > innerHeight))) return;
+    observer.disconnect();
+    reveal();
+  }, { threshold: [0, .3] });
+  observer.observe(section);
+  // A visitor tabbing or tapping into the section can skip the entrance.
+  section.addEventListener("focusin", finish, { once: true });
+  section.addEventListener("pointerdown", finish, { once: true });
+  reduce.addEventListener("change", finish, { once: true });
+}
