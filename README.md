@@ -16,7 +16,9 @@ Update the degree, GPA, scholarships and certificates directly in [index.html](i
 
 Each project in the showcase corresponds to a scene in [projects.js](js/projects.js), in order. The graphics use illustrative data. Playback pauses offscreen and starts paused for reduced motion.
 
-The [Gated Agent Workflow demo](js/workflow.js) simulates Gate 2 of the equipment checkout example. Recycle returns the package to the builder, then a separate verifier repeats the seven tests. Go releases the current version, Hold pauses the review, and Kill stops the milestone. Three recycles trigger replanning. All decisions stay in the browser.
+The [Gated Agent Workflow demo](js/workflow.js) walks through a fictional Daybreak Coffee website. It models plan approval, three milestones, two internal attempts to fix a Sunday-hours bug, human review, and a dual-signature release. [The conveyor](js/workflow-line.js) and [the review slides](js/workflow-deck.js) read the same state. The café preview and seven daily checks use the same JavaScript function. Other evidence, versions, agent activity and publication are simulated. Nothing leaves the browser.
+
+Test the main path with **Go** on the plan and setup, **Recycle** on the café page, then **Go** on the revised page and release. Sign as the second reviewer to finish. Arrow keys switch slides while focus is inside the walkthrough. Skip animation and reduced motion stop at each decision. Three recycles at one gate trigger replanning.
 
 The sample review is a mobile-adapted copy of the plugin’s equipment checkout deck, including its two screenshots and MIT license in [gated-agent-workflow](gated-agent-workflow). Keep this example separate from real project reviews.
 

@@ -1,4 +1,3 @@
-import { createWorkflow } from "./workflow.js?v=47";
 import { chime } from "./sound.js?v=47";
 
 const gold = "#ffdc91";
@@ -99,18 +98,10 @@ export function initProjects(reduce) {
   if (!c) return;
   const toggle = root.querySelector(".playback");
   const buttons = [...root.querySelectorAll("h3 button")];
-  const film = root.querySelector(".project-film");
-  const panel = root.querySelector(".gate-panel");
-  const caption = root.querySelector("figcaption");
   let active = 0, visible = false, playing = !reduce.matches;
   let frame, last, time = 0;
 
-  const workflow = createWorkflow(panel, () => {
-    workflow.advance(0, !playing);
-    draw();
-    sync();
-  });
-  const scenes = [workflow.draw, match, ranking];
+  const scenes = [match, ranking];
 
   function draw() {
     c.save();
@@ -121,34 +112,20 @@ export function initProjects(reduce) {
   function advance(now) {
     const dt = Math.min(50, now - last) / 1000;
     time += dt;
-    if (active === 0) workflow.advance(dt, false);
     last = now;
     draw();
-    if (active === 0 && !workflow.moving) return sync();
     frame = requestAnimationFrame(advance);
   }
   function sync() {
     cancelAnimationFrame(frame);
-    const waiting = active === 0 && !workflow.moving;
-    toggle.hidden = waiting && !workflow.reviewing;
-    toggle.textContent = waiting ? "Replay" : playing ? "Pause" : "Play";
-    if (waiting || !visible || !playing || document.hidden) return;
+    toggle.textContent = playing ? "Pause" : "Play";
+    if (!visible || !playing || document.hidden) return;
     last = performance.now();
     frame = requestAnimationFrame(advance);
   }
-  toggle.onclick = () => {
-    if (active === 0 && workflow.reviewing) {
-      workflow.replay();
-      playing = true;
-    } else playing = !playing;
-    sync();
-  };
+  toggle.onclick = () => { playing = !playing; sync(); };
   reduce.addEventListener("change", () => {
     playing = !reduce.matches;
-    if (!playing) {
-      workflow.advance(0, true);
-      draw();
-    }
     sync();
   });
   document.addEventListener("visibilitychange", sync);
@@ -164,10 +141,6 @@ export function initProjects(reduce) {
 
   function select(index) {
     active = index;
-    film.classList.toggle("is-gate", index === 0);
-    panel.hidden = index !== 0;
-    caption.textContent = panel.hidden ? "Illustration" : "Equipment checkout";
-    if (index === 0 && !playing) workflow.advance(0, true);
     buttons.forEach((button,i) => {
       button.setAttribute("aria-expanded", i === index);
       document.getElementById(button.getAttribute("aria-controls")).hidden = i !== index;
