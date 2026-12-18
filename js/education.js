@@ -1,4 +1,4 @@
-import { chime, bonk } from "./sound.js?v=34";
+import { chime, bonk } from "./sound.js?v=36";
 
 // Education: a four-year scale. The playhead follows the scroll up to today, and each
 // finished term drops its GPA onto the scale. The readout takes the dips like hits in a game.

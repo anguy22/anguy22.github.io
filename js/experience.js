@@ -1,4 +1,4 @@
-import { chime } from "./sound.js?v=34";
+import { chime } from "./sound.js?v=36";
 
 const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 const mobile = matchMedia("(max-width: 760px)");
@@ -18,7 +18,7 @@ export function initExperience() {
   const scale = find(".scale");
   const nav = document.getElementById("nav");
   const anchor = find("#experience");
-  const ruler = Array.from({ length: 101 }, () => scale.appendChild(document.createElement("i")));
+  const ruler = Array.from({ length: total * 20 + 1 }, () => scale.appendChild(document.createElement("i")));
   const label = i => roles[i].dataset.label;
   const wrap = i => (i + total) % total;
   // travel is the whole pinned run: the zoom, then one equal stretch (hold) per role.
@@ -45,7 +45,7 @@ export function initExperience() {
     print.className = "print";
     const img = role.querySelector("img").cloneNode();
     img.alt = "";
-    img.sizes = "(max-width: 760px) 70vw, (max-width: 1644px) 18vw, 292px";
+    img.sizes = "(max-width: 760px) 70vw, (max-width: 1644px) 15vw, 244px";
     img.loading = mobile.matches && i > 1 ? "lazy" : "eager";
     print.append(img);
     const handles = document.createElement("span");
@@ -121,7 +121,12 @@ export function initExperience() {
   // along the run, so the jump is invisible.
   function go(i) {
     change(i);
-    if (!pinned || steering || scrollY < zoom * .925 || scrollY > travel + 1) return;
+    if (!pinned) {
+      // On short screens the footer can be a full screen below the new title.
+      anchor.scrollIntoView({ behavior: motion.matches ? "smooth" : "instant" });
+      return;
+    }
+    if (steering || scrollY < zoom * .925 || scrollY > travel + 1) return;
     const top = spot(active);
     if (Math.abs(scrollY - top) > 1) scrollTo({ top, behavior: "instant" });
   }
@@ -150,39 +155,59 @@ export function initExperience() {
     touch = null;
   }, { passive: true });
 
-  // Each Micron topic swaps only the editorial illustration and the short caption.
-  const topics = [...root.querySelectorAll(".topic-list button")];
-  const notes = [...root.querySelectorAll(".subjects p")];
-  const original = roles[0].querySelector("img").cloneNode();
-  function topic(i, play) {
-    topics.forEach((button, n) => {
-      button.setAttribute("aria-pressed", String(n === i));
-      notes[n].classList.toggle("shown", n === i);
-    });
-    const box = roles[0].querySelector(".art");
-    const img = original.cloneNode();
-    const { image, alt } = topics[i].dataset;
-    if (image) {
-      img.alt = alt;
-      img.srcset = [320,640,960].map(w => `img/${image}-${w}.webp ${w}w`).join(", ");
-      img.src = `img/${image}-640.webp`;
+  // Keep each project's controls and optional art changes local to its role.
+  const resetTopics = roles.map(role => {
+    const topics = [...role.querySelectorAll(".topic-list button")];
+    if (!topics.length) return;
+    const notes = [...role.querySelectorAll(".subjects p")];
+    const box = role.querySelector(".art");
+    const original = box.querySelector("img");
+    let selected = 0;
+    notes[0].classList.add("shown");
+
+    function select(i, play = true) {
+      if (i === selected) return;
+      topics[selected].setAttribute("aria-pressed", "false");
+      notes[selected].classList.remove("shown");
+      selected = i;
+      topics[i].setAttribute("aria-pressed", "true");
+      notes[i].classList.add("shown");
+
+      const { image, alt } = topics[i].dataset;
+      const img = image ? original.cloneNode() : original;
+      if (image) {
+        img.alt = alt;
+        img.srcset = [320,640,960].map(w => `img/${image}-${w}.webp ${w}w`).join(", ");
+        img.src = `img/${image}-640.webp`;
+      }
+      if (img !== box.firstElementChild) {
+        box.replaceChildren(img);
+        if (play) animate(img, [{ clipPath: "inset(100% 0 0 0)", transform: "scale(1.08)" },
+          { clipPath: "inset(0 0 0 0)", transform: "none" }], 480);
+      }
+      if (!play) return;
+      chime(active + i, true);
+      animate(notes[i], [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 360);
     }
-    box.replaceChildren(img);
-    if (!play) return;
-    chime(i + 1, true);
-    animate(img, [{ clipPath: "inset(100% 0 0 0)", transform: "scale(1.08)" },
-      { clipPath: "inset(0 0 0 0)", transform: "none" }], 480);
-    animate(notes[i], [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 360);
-  }
-  notes[0].classList.add("shown");
-  topics.forEach((button, i) => button.onclick = () => topic(i, true));
+    topics.forEach((button, i) => {
+      button.onclick = () => select(i);
+      button.onkeydown = e => {
+        if (e.altKey || e.metaKey || e.ctrlKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        const target = (i + (e.key === "ArrowRight" ? 1 : -1) + topics.length) % topics.length;
+        topics[target].focus({ preventScroll: true });
+        select(target);
+      };
+    });
+    return () => select(0, false);
+  });
 
   // A ripple travels across the instrument scale underneath the prints.
   let lastWave = 0;
   function wave(at) {
     if (!motion.matches) return;
     ruler.forEach((bar, i) => {
-      const d = Math.abs(i / 100 - at);
+      const d = Math.abs(i / (ruler.length - 1) - at);
       if (d > .24) return;
       bar.getAnimations().forEach(a => a.cancel());
       bar.animate([{ transform: "scaleY(1)" }, { transform: `scaleY(${1 + (1 - d / .24) * 2})`, offset: .28 },
@@ -227,7 +252,7 @@ export function initExperience() {
     flight = card.img.cloneNode();
     flight.className = "flying-print";
     flight.loading = "eager";
-    flight.sizes = original.sizes;
+    flight.sizes = roles[active].querySelector("img").sizes;
     flight.style.width = origin.w + "px";
     flight.style.height = startHeight + "px";
     flight.hidden = true;
@@ -323,7 +348,7 @@ export function initExperience() {
     if (mobile.matches) browse(i, true);
     const reading = pinned && scrollY >= zoom * .925 && scrollY <= travel + 1;
     change(i, reading);
-    if (!i) topic(0, false);
+    resetTopics[i]?.();
     if (!reading) chime(i);
     focusAfter = "detail";
     if (location.hash !== "#experience") history.pushState(null, "", "#experience");

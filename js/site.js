@@ -1,8 +1,8 @@
 import { initTank } from "./tank.js?v=32";
 import { initChess } from "./chess.js?v=32";
-import { initExperience } from "./experience.js?v=34";
-import { initEducation } from "./education.js?v=34";
-import { chime } from "./sound.js?v=34";
+import { initExperience } from "./experience.js?v=36";
+import { initEducation } from "./education.js?v=36";
+import { chime } from "./sound.js?v=36";
 
 const EMAIL = "nguy1051@purdue.edu";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;

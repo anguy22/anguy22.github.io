@@ -1,6 +1,6 @@
-// Five notes, one per illustration. The second voice trails the first like
+// Six notes, one per illustration. The second voice trails the first like
 // the ring of a struck glass. Only an explicit click enables audio.
-const notes = [293.66, 369.99, 440, 493.88, 554.37];
+const notes = [293.66, 369.99, 440, 493.88, 554.37, 587.33];
 let context, master;
 const toggle = document.querySelector(".sound");
 const Audio = window.AudioContext || window.webkitAudioContext;
