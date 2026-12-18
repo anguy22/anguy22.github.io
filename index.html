@@ -18,12 +18,16 @@
   <link rel="stylesheet" href="css/education.css?v=44">
   <link rel="stylesheet" href="css/projects.css?v=44">
   <link rel="stylesheet" href="css/skills.css?v=44">
-  <script type="module" src="js/site.js?v=44"></script>
+  <script type="module" src="js/opening.js?v=46"></script>
+  <script type="module" src="js/site.js?v=46"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div id="opening" hidden>
-  <video preload="none" muted playsinline aria-hidden="true" id="take"></video>
+  <video preload="auto" muted playsinline aria-hidden="true" id="take" poster="img/etude/prelude.webp">
+    <source src="img/etude/prelude-small.mp4" media="(max-width:800px)" type="video/mp4">
+    <source src="img/etude/prelude.mp4" type="video/mp4">
+  </video>
   <div class="slate"><span>Étude in Si</span><button id="bypass">Skip intro</button></div>
 </div>
 <header id="nav">

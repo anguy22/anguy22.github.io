@@ -1,7 +1,7 @@
 import { initProjects } from "./projects.js?v=44";
 import { initSkills } from "./skills.js?v=44";
 import { initChess } from "./chess.js?v=44";
-import { initExperience } from "./experience.js?v=44";
+import { initExperience } from "./experience.js?v=46";
 import { chime } from "./sound.js?v=44";
 
 const $ = selector => document.querySelector(selector);

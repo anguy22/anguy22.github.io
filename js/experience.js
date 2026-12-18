@@ -1,3 +1,4 @@
+import { openFilm, finishOpening, showing } from "./opening.js?v=46";
 import { chime } from "./sound.js?v=44";
 import { drawRole } from "./illustrations.js?v=44";
 
@@ -21,7 +22,7 @@ export function initExperience(motion) {
   glints.width = 1050;
   glints.height = 900;
 
-  let choice = 0, active, visible = false, showing = false;
+  let choice = 0, active, visible = false;
   let frame, last = 0, time = 0;
   function animate(ms) {
     frame = requestAnimationFrame(animate);
@@ -157,70 +158,21 @@ export function initExperience(motion) {
     job.ontoggle = schedule;
   });
 
-  const cover = $("#opening");
-  const take = $("#take");
-  let deadline, hardStop, fade;
-  function finish(fast = true) {
-    if (!showing) return;
-    showing = false;
-    clearTimeout(deadline);
-    clearTimeout(hardStop);
-    take.pause();
-    document.body.classList.remove("playing");
-    cover.classList.remove("sliding");
-    if (fast || motion.matches) cover.hidden = true;
-    else {
-      cover.classList.add("out");
-      fade = setTimeout(() => { cover.hidden = true; }, 560);
-    }
-    locate(true);
-  }
-  function openFilm(replay) {
-    try { sessionStorage.setItem("etude.seen", "1"); } catch { /* storage unavailable */ }
-    showing = true;
-    clearTimeout(fade);
-    cover.classList.remove("out", "sliding");
-    cover.hidden = false;
-    document.body.classList.add("playing");
-    take.muted = !replay || $("#audio").getAttribute("aria-pressed") !== "true";
-    take.volume = .75;
-    locate(true);
-    take.poster = "img/etude/prelude.webp";
-    if (take.error || take.getAttribute("src") !== clip("prelude")) take.src = clip("prelude");
-    take.currentTime = 0;
-    deadline = setTimeout(finish, replay ? 2600 : 1050);
-    hardStop = setTimeout(finish, replay ? 5450 : 3800);
-    take.play().catch(() => finish());
-  }
-  take.onplaying = () => clearTimeout(deadline);
-  take.ontimeupdate = () => { if (take.currentTime > 1.4) cover.classList.add("sliding"); };
-  take.onended = () => finish(false);
-  take.onerror = () => finish();
-  $("#bypass").onclick = () => finish();
+  $("#opening").addEventListener("openingchange", () => locate(true));
+  document.addEventListener("visibilitychange", () => locate(true));
   $("#replay").onclick = $("#encore").onclick = () => {
     window.scrollTo({ top: 0, behavior: "instant" });
     $("#replay").focus({ preventScroll: true });
-    choice = 0;
     openFilm(true);
     select(0);
   };
-  for (const event of ["wheel","touchmove","hashchange","keydown","pagehide"]) {
-    window.addEventListener(event, () => finish(), { passive: true });
-  }
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) finish();
-    locate(true);
-  });
   motion.addEventListener("change", () => {
     if (motion.matches) {
-      finish();
+      finishOpening();
       track.style.removeProperty("--px");
       track.style.removeProperty("--py");
     }
     sync();
   });
-  let seen = false;
-  try { seen = !!sessionStorage.getItem("etude.seen"); } catch { /* no session storage */ }
-  if (!seen && !motion.matches && !location.hash && !scrollY && !document.hidden) openFilm(false);
-  else locate(true);
+  locate(true);
 }
