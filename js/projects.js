@@ -1,4 +1,4 @@
-import { chime } from "./sound.js?v=40";
+import { chime } from "./sound.js?v=44";
 
 const gold = "#ffdc91";
 const { sin, cos, PI } = Math;
@@ -283,7 +283,7 @@ function workflow(c,t,open) {
   c.fillRect(-size,-size,2*size,2*size);
 }
 
-export function initProjects() {
+export function initProjects(reduce) {
   const root = document.querySelector(".showcase");
   const canvas = root.querySelector("canvas");
   const c = canvas.getContext("2d");
@@ -292,7 +292,6 @@ export function initProjects() {
   background.width = 0;
   const toggle = root.querySelector(".playback");
   const buttons = [...root.querySelectorAll("h3 button")];
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const scenes = [workflow, flight, match, ranking];
   const gate = root.querySelector(".gate-action");
   const caption = root.querySelector("figcaption");
@@ -385,7 +384,17 @@ export function initProjects() {
       buttons[(i + (e.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length].focus();
     };
   });
+  function linkedProject() {
+    return buttons.findIndex(button => "#" + button.getAttribute("aria-controls") === location.hash);
+  }
   root.classList.add("ready");
-  select(0);
+  select(Math.max(0, linkedProject()));
+  window.addEventListener("hashchange", () => {
+    const target = linkedProject();
+    if (target < 0) return;
+    select(target);
+    draw();
+    buttons[target].scrollIntoView({ block: "start" });
+  });
   sync();
 }

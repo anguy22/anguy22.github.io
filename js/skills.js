@@ -1,13 +1,12 @@
 import { createDemoPlayer } from "./demos.js?v=40";
-import { chime } from "./sound.js?v=40";
+import { chime } from "./sound.js?v=44";
 
-export function initSkills() {
+export function initSkills(motion) {
   const section = document.getElementById("skills");
   const keys = [...section.querySelectorAll("[data-skill]")];
   const screen = section.querySelector(".scope");
   const index = screen.querySelector(".scope-index");
   const summary = screen.querySelector(".demo-summary");
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const player = createDemoPlayer(screen, motion);
   const pad = n => String(n).padStart(2, "0");
 
@@ -39,7 +38,7 @@ export function initSkills() {
   });
   // Numeric shortcuts are local to this section, including after nav selection.
   document.addEventListener("keydown", e => {
-    if (e.repeat || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key)) return;
+    if (e.target.matches?.("input") || e.repeat || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key)) return;
     if (e.target !== document.body && !section.contains(e.target)) return;
     const bounds = screen.getBoundingClientRect();
     if (bounds.top > innerHeight * .6 || bounds.bottom < innerHeight * .4) return;

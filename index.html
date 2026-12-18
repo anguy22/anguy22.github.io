@@ -4,215 +4,136 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Andrew Nguyen</title>
-  <meta name="description" content="I want to solve big problems with cool tools.">
-  <meta name="theme-color" content="#fafafa">
+  <meta name="description" content="Andrew Nguyen studies industrial engineering and statistics at Purdue. His work includes fab planning at Micron, soccer analytics and flight automation.">
+  <meta name="theme-color" content="#08090e">
   <meta property="og:title" content="Andrew Nguyen">
-  <meta property="og:description" content="I want to solve big problems with cool tools.">
+  <meta property="og:description" content="Andrew Nguyen studies industrial engineering and statistics at Purdue. His work includes fab planning at Micron, soccer analytics and flight automation.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://anguy.app">
-  <meta property="og:image" content="https://anguy.app/preview.jpg?v=10">
+  <meta property="og:image" content="https://anguy.app/preview.jpg?v=11">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon-clownfish.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="img/wafer/lithography-640.webp"
-    imagesrcset="img/wafer/lithography-320.webp 320w, img/wafer/lithography-640.webp 640w, img/wafer/lithography-960.webp 960w"
-    imagesizes="(max-width: 760px) 70vw, (max-width: 1644px) 18vw, 281px">
-  <link rel="preload" href="fonts/monaspace-argon/MonaspaceArgonVar.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/site.css?v=37">
-  <link rel="stylesheet" href="css/anatomy.css?v=43">
-  <link rel="stylesheet" href="css/education.css?v=42">
-  <link rel="stylesheet" href="css/projects.css?v=43">
-  <link rel="stylesheet" href="css/skills.css?v=37">
-  <script>document.documentElement.classList.add('js')</script>
+
+  <link rel="stylesheet" href="css/site.css?v=44">
+  <link rel="stylesheet" href="css/education.css?v=44">
+  <link rel="stylesheet" href="css/projects.css?v=44">
+  <link rel="stylesheet" href="css/skills.css?v=44">
+  <script type="module" src="js/site.js?v=44"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-
-<header class="nav" id="nav">
-  <div class="wrap nav-row">
-    <a class="mark" href="#top" aria-label="Andrew Nguyen, home"><svg viewBox="0 0 48 48" aria-hidden="true">
-        <defs>
-          <linearGradient id="facet" x1="0" x2="1" y1="0" y2="0">
-            <stop stop-color="#242629"/><stop offset=".36" stop-color="#626970"/>
-            <stop offset=".52" stop-color="#17191b"/><stop offset=".53" stop-color="#f6f8fa"/>
-            <stop offset=".7" stop-color="#afb4b7"/><stop offset="1" stop-color="#676b70"/>
-          </linearGradient>
-          <path id="spoke" d="M24 24L20 15V1H28V15Z" fill="url(#facet)" stroke="#33383d" stroke-width=".6"/>
-        </defs>
-        <use href="#spoke" transform="rotate(0 24 24)"/>
-        <use href="#spoke" transform="rotate(45 24 24)"/>
-        <use href="#spoke" transform="rotate(90 24 24)"/>
-        <use href="#spoke" transform="rotate(135 24 24)"/>
-        <use href="#spoke" transform="rotate(180 24 24)"/>
-        <use href="#spoke" transform="rotate(225 24 24)"/>
-        <use href="#spoke" transform="rotate(270 24 24)"/>
-        <use href="#spoke" transform="rotate(315 24 24)"/>
-        <circle cx="24" cy="24" r="4" fill="url(#facet)" stroke="#393c40" stroke-width=".6"/>
-      </svg></a>
-    <nav class="nav-links" id="nav-links" aria-label="Sections">
+<div id="opening" hidden>
+  <video preload="none" muted playsinline aria-hidden="true" id="take"></video>
+  <div class="slate"><span>Étude in Si</span><button id="bypass">Skip intro</button></div>
+</div>
+<header id="nav">
+  <a class="brand" href="#top" aria-label="Andrew Nguyen, home"><img alt="" src="img/etude/mark.svg" width="49" height="35"><span>anguy.app</span></a>
+  <nav class="nav-links" id="nav-links" aria-label="Sections">
       <a href="#experience">Experience</a>
       <a href="#education">Education</a>
       <a href="#projects">Projects</a>
       <a href="#skills">Skills</a>
       <a href="#chess">Chess</a>
-      <a href="#contact">Contact <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12H21M13 4L21 12L13 20"/></svg></a>
-    </nav>
-    <button type="button" class="sound" aria-label="Sound" aria-pressed="false" hidden>
-      <span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-      <span class="sound-label">Sound off</span>
-    </button>
+      <a href="#contact">Contact</a>
+  </nav>
+  <div class="controls js">
+    <button id="audio" class="sound" aria-label="Sound" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="sound-label">Sound off</span></button>
+    <button id="motion" aria-label="Pause motion" title="Pause motion"><span></span></button>
+    <button id="menu" aria-controls="nav-links" aria-expanded="false">Menu</button>
   </div>
 </header>
-
 <main id="main">
-  <section id="top" class="folio" aria-labelledby="name">
-    <div class="experience-anchor" id="experience"></div>
-    <div class="stage">
-      <div class="folio-grid">
-        <div class="landing">
-          <div class="intro">
-            <h1 id="name">Andrew Nguyen</h1>
-            <p>I want to solve big problems<br>with cool tools.</p>
+<div class="press">
+  <div class="rig" aria-hidden="true">
+   <div class="track" aria-hidden="true">
+    <svg viewBox="0 0 900 780" class="measure" fill="none">
+      <g stroke="currentColor" stroke-width=".7">
+       <circle cx="451" cy="390" r="328" stroke-dasharray="1 6" opacity=".55"/>
+       <path d="M108 390h30m625 0h30M451 45v30m0 630v30M100 390H64m742 0h33M451 28v8m0 708v8" />
+       <path opacity=".3" d="M123 390A328 328 0 0 1 451 62M779 390A328 328 0 0 1 451 718"/>
+       <circle cx="451" cy="390" r="345" stroke-dasharray="1 44.15" stroke-width="6"/>
+      </g>
+    </svg>
+    <div class="plates">
+      <div class="plate current" data-film="light"><img src="img/etude/light.webp" alt="" fetchpriority="high"></div>
+      <div class="plate" data-film="plasma"></div>
+      <div class="plate" data-film="polish"></div>
+    </div>
+    <canvas id="drawing" class="plate" width="1260" height="1080"></canvas>
+    <canvas id="glints"></canvas>
+   </div>
+  </div>
+  <section id="top" aria-labelledby="name">
+    <div class="hero-copy">
+      <p class="tag"><span class="dash"></span>Purdue University</p>
+      <h1 id="name">Andrew<br> <em>Nguyen</em></h1>
+      <div class="mobile-plate"></div>
+      <div class="intro-copy">
+       <p>I study industrial engineering and statistics. I’ve built tools for Micron’s fab planners and Purdue’s soccer coaches.</p>
+       <a href="#experience" class="primary">View experience</a>
+      </div>
+    </div>
+    <div class="base js">
+     <button id="replay"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3v6h6M4.2 9a8.5 8.5 0 1 1 .2 7"/></svg>Replay intro</button>
+     <div class="selector" role="group" aria-label="Choose illustration">
+      <button aria-pressed="true" aria-label="Wafer under violet light">01</button>
+      <button aria-pressed="false" aria-label="Chamber">02</button>
+      <button aria-pressed="false" aria-label="Polishing pad">03</button>
+     </div>
+    </div>
+  </section>
+  <section id="experience" aria-labelledby="work-title">
+    <div class="copy">
+      <h2 id="work-title" tabindex="-1">Experience</h2>
+      <div class="entries">
+        <details open name="jobs" data-art="fab">
+          <summary>Micron Technology</summary>
+          <div class="job">
+            <h3>Industrial Engineering Intern</h3>
+            <p class="meta">Boise, ID · May – Aug 2026</p>
+            <div class="role-art"></div>
+            <p>I built a full-stack app for Micron’s Technology Development team to review cleanroom tools in Idaho’s Fab 4. A regression model flagged tools to consider removing when the fab needed space. Planners could track each tool and document their recommendations for leadership. The team adopted the app for FY2027.</p>
+            <p>I used SQL and Tableau to model operating expenses for global industrial engineering strategy and fab planning.</p>
+            <p>I’m also building tools and writing guides on how to use Claude Code, Codex, and GitHub Copilot to plan features, write tests, and review code.</p>
+            <h3 class="future">Incoming Industrial Engineering Intern</h3>
+            <p class="meta">Boise, ID · May – Aug 2027</p>
+            <p>I’ll return to Micron in summer 2027 to work on R&amp;D budgeting.</p>
           </div>
-          <div class="strip">
-            <ol class="posters" aria-label="Experience" role="list"></ol>
+        </details>
+        <details name="jobs" data-art="soccer">
+          <summary>Purdue D1 Women’s Soccer</summary>
+          <div class="job">
+            <h3>Predictive Data Analyst</h3>
+            <p class="meta">West Lafayette, IN · May – Dec 2026</p>
+            <div class="role-art"></div>
+            <p>Built a match preparation app for Purdue’s coaches that brought together tactics, trends, and statistics for all 18 Big Ten teams.</p>
+            <p>Integrated a natural language processing filter into the coaching staff’s recruiting workflow and refined the privacy safeguards for prospect data.</p>
           </div>
-          <div class="index-foot">
-            <div class="scale" aria-hidden="true"></div>
-            <a href="#experience"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12H21M13 4L21 12L13 20"/></svg> Experience</a>
-            <span class="index-count" aria-hidden="true"></span>
-            <div class="stepper" aria-label="Browse illustrations" role="group">
-              <button type="button" aria-label="Previous illustration"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12H21M13 4L21 12L13 20"/></svg></button>
-              <button type="button" aria-label="Next illustration"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12H21M13 4L21 12L13 20"/></svg></button>
-            </div>
+        </details>
+        <details name="jobs" data-art="ranking">
+          <summary>Purdue Data Mine</summary>
+          <div class="job">
+            <h3>Undergraduate Data Science Researcher</h3>
+            <p class="meta">Purdue University · Jan – May 2026</p>
+            <div class="role-art"></div>
+            <p>Built a rule-based model to score prospective players’ strengths from more than 200 recruiting emails a week for Purdue Women’s Soccer.</p>
+            <p>Led a five-person team that built an ETL pipeline to export the top 15% of recruits for coaches to review. It saved staff 20 hours a month. Purdue Data Mine approved continued integration with the soccer program.</p>
           </div>
-        </div>
-
-        <div class="details" aria-label="Experience" role="region">
-          <div class="detail-head">
-            <a href="#top"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12H21M13 4L21 12L13 20"/></svg> All experience</a>
-            <span class="position" aria-hidden="true"></span>
+        </details>
+        <details name="jobs" data-art="drone">
+          <summary>Sawtooth UAV Solutions</summary>
+          <div class="job">
+            <h3>Co-Founder and Software Lead</h3>
+            <p class="meta">Boise, ID · Dec 2022 – Aug 2024</p>
+            <div class="role-art"></div>
+            <p>Built drone automation tools in C and Python for 56 first-person view (FPV) video missions. We delivered every project on time.</p>
+            <p>Managed 10 client relationships over roughly 15 months and adapted drone hardware to each job. Designed custom frames in SolidWorks as we grew the fleet to four multirotor and fixed-wing aircraft.</p>
           </div>
-          <div class="roles" aria-live="polite">
-            <article class="role" data-label="Micron ’27">
-              <div class="art">
-                <img src="img/wafer/lithography-640.webp" width="640" height="800"
-                  srcset="img/wafer/lithography-320.webp 320w, img/wafer/lithography-640.webp 640w, img/wafer/lithography-960.webp 960w"
-                  sizes="(max-width: 760px) 90vw, (max-width: 1300px) 40vw, 520px"
-                  alt="Violet light focused onto a silicon wafer through a lithography lens." decoding="async" loading="lazy">
-              </div>
-              <div class="role-text">
-                <div class="role-meta"><span>Boise, ID</span><span>May – Aug 2027</span></div>
-                <h2 tabindex="-1">Micron Technology</h2>
-                <h3>Incoming Industrial Engineering Intern</h3>
-                <div class="role-body">
-                  <p>I’ll return to Micron in summer 2027 to work on R&amp;D budgeting.</p>
-                </div>
-              </div>
-            </article>
-            <article class="role" data-label="Micron ’26">
-              <div class="art">
-                <img src="img/wafer/substrate-640.webp" width="640" height="800"
-                  srcset="img/wafer/substrate-320.webp 320w, img/wafer/substrate-640.webp 640w, img/wafer/substrate-960.webp 960w"
-                  sizes="(max-width: 760px) 90vw, (max-width: 1300px) 40vw, 520px"
-                  alt="Polished silicon wafers stacked under a band of iridescent light." decoding="async" loading="lazy">
-              </div>
-              <div class="role-text">
-                <div class="role-meta"><span>Boise, ID</span><span>May – Aug 2026</span></div>
-                <h2 tabindex="-1">Micron Technology</h2>
-                <h3>Industrial Engineering Intern</h3>
-                <div class="role-body">
-                  <div class="subjects">
-                    <div class="topic-list" aria-label="Micron 2026 projects" role="group">
-                      <button type="button" aria-pressed="true">Project 1</button>
-                      <button type="button" aria-pressed="false" data-image="wafer/etch" data-alt="Parallel channels etched into a wafer.">Project 2</button>
-                      <button type="button" aria-pressed="false" data-image="wafer/yield" data-alt="A wafer map with a grid of blue and amber dies.">Learning &amp; upskilling</button>
-                    </div>
-                    <p>Built full-stack tool review app for TD (Technology Development) fab planning stakeholders to track, review, and flag cleanroom tools at Idaho's Fab 4. This app fit a regression model that suggested tool removal candidates to be presented to fab leadership. It was adopted for FY2027 use and is aimed at creating a more auditable, scalable, and speedy review platform/framework for finding space in fabs.</p>
-                    <p>Designed OpEx (Operational Expenditure) logic in SQL and Tableau to inform global IE strategy and TD fab roadmapping</p>
-                    <p>I’m upskilling in AI-assisted development by building tools and writing guides on when and how to use Claude Code, Codex, and GitHub Copilot to plan features, write tests, and review code.</p>
-                  </div>
-                </div>
-              </div>
-            </article>
-            <article class="role" data-label="Purdue Soccer">
-              <div class="art">
-                <img src="img/work/pitch-640.webp" width="640" height="800"
-                  srcset="img/work/pitch-320.webp 320w, img/work/pitch-640.webp 640w, img/work/pitch-960.webp 960w"
-                  sizes="(max-width: 760px) 90vw, (max-width: 1300px) 40vw, 520px"
-                  alt="An aerial view of a floodlit pitch with a passing sequence traced in gold." decoding="async" loading="lazy">
-              </div>
-              <div class="role-text">
-                <div class="role-meta"><span>West Lafayette, IN</span><span>May – Dec 2026</span></div>
-                <h2 tabindex="-1">Purdue D1 Women’s Soccer</h2>
-                <h3>Predictive Data Analyst</h3>
-                <div class="role-body">
-                  <div class="subjects">
-                    <div class="topic-list" aria-label="Soccer projects" role="group">
-                      <button type="button" aria-pressed="true">Match preparation</button>
-                      <button type="button" aria-pressed="false">Recruiting</button>
-                    </div>
-                    <p>Built a match preparation app for Purdue’s coaches that brought together tactics, trends, and statistics for all 18 Big Ten teams.</p>
-                    <p>Integrated a natural language processing filter into the coaching staff’s recruiting workflow and refined the privacy safeguards for prospect data.</p>
-                  </div>
-                </div>
-              </div>
-            </article>
-            <article class="role" data-label="Sawtooth UAV">
-              <div class="art">
-                <img src="img/work/rotor-640.webp" width="640" height="800"
-                  srcset="img/work/rotor-320.webp 320w, img/work/rotor-640.webp 640w, img/work/rotor-960.webp 960w"
-                  sizes="(max-width: 760px) 90vw, (max-width: 1300px) 40vw, 520px"
-                  alt="A drone propeller and motor with exposed copper windings." decoding="async" loading="lazy">
-              </div>
-              <div class="role-text">
-                <div class="role-meta"><span>Boise, ID</span><span>Dec 2022 – Aug 2024</span></div>
-                <h2 tabindex="-1">Sawtooth UAV Solutions</h2>
-                <h3>Co-Founder and Software Lead</h3>
-                <div class="role-body">
-                  <div class="subjects">
-                    <div class="topic-list" aria-label="Sawtooth projects" role="group">
-                      <button type="button" aria-pressed="true">Flight automation</button>
-                      <button type="button" aria-pressed="false">Aircraft design</button>
-                    </div>
-                    <p>Built drone automation tools in C and Python for 56 first-person view (FPV) video missions. We delivered every project on time.</p>
-                    <p>Managed 10 client relationships over roughly 15 months and adapted drone hardware to each job. Designed custom frames in SolidWorks as we grew the fleet to four multirotor and fixed-wing aircraft.</p>
-                  </div>
-                </div>
-              </div>
-            </article>
-            <article class="role" data-label="The Data Mine">
-              <div class="art">
-                <img src="img/work/data-640.webp" width="640" height="800"
-                  srcset="img/work/data-320.webp 320w, img/work/data-640.webp 640w, img/work/data-960.webp 960w"
-                  sizes="(max-width: 760px) 90vw, (max-width: 1300px) 40vw, 520px"
-                  alt="A folded surface of luminous points in blue, pink and gold." decoding="async" loading="lazy">
-              </div>
-              <div class="role-text">
-                <div class="role-meta"><span>Purdue University</span><span>Jan – May 2026</span></div>
-                <h2 tabindex="-1">Purdue Data Mine</h2>
-                <h3>Undergraduate Data Science Researcher</h3>
-                <div class="role-body">
-                  <div class="subjects">
-                    <div class="topic-list" aria-label="Women’s soccer research" role="group">
-                      <button type="button" aria-pressed="true">Player ranking</button>
-                      <button type="button" aria-pressed="false">Staff review</button>
-                    </div>
-                    <p>Built a rule-based model to score prospective players’ strengths from more than 200 recruiting emails a week for Purdue Women’s Soccer.</p>
-                    <p>Led a five-person team that built an ETL pipeline to export the top 15% of recruits for coaches to review. It saved staff 20 hours a month. Purdue Data Mine approved continued integration with the soccer program.</p>
-                  </div>
-                </div>
-              </div>
-            </article>
-          </div>
-          <div class="detail-foot">
-            <button type="button" aria-label="Previous experience"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12H21M13 4L21 12L13 20"/></svg><span></span></button>
-            <div class="markers" role="group" aria-label="Select experience"></div>
-            <button type="button" aria-label="Next experience"><span></span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12H21M13 4L21 12L13 20"/></svg></button>
-          </div>
-        </div>
+        </details>
       </div>
     </div>
   </section>
+</div>
 
   <section class="section" id="education" aria-labelledby="h-education">
     <div class="wrap">
@@ -294,12 +215,26 @@
     </div>
   </section>
 
-  <!-- ===== Skills ===== -->
-  <section class="section" id="skills" aria-labelledby="h-skills">
-    <div class="wrap">
+  <section id="skills" aria-labelledby="h-skills">
+    <div class="chart-section">
+      <div class="copy">
+       <h2 id="h-skills" tabindex="-1">Skills</h2>
+       <div class="mobile-plate"></div>
+       <p>I use Python and SQL for data analysis, JMP for experiments, and Tableau and Excel for reporting.</p>
+       <div class="demo js">
+         <h3>Control chart</h3>
+         <p>Change the last thickness reading. The control limits stay fixed at 97 and 103 nm.</p>
+         <svg id="spc" viewBox="0 0 410 134" role="img" aria-label="Illustrative control chart, fixed mean 100 nanometers, limits 97 and 103"></svg>
+         <label for="reading">Final reading <output id="nm" for="reading">102 nm</output></label>
+         <input id="reading" type="range" min="95" max="105" value="102" step="0.5">
+         <div class="feedback"><span id="finding" role="status"></span><small>Illustrative data</small></div>
+       </div>
+      </div>
+    </div>
+    <div class="wrap skill-examples">
       <div class="skills-head">
-        <h2 class="section-title" id="h-skills" tabindex="-1">Skills</h2>
-        <span class="key-hint">Press a key <kbd>1</kbd> – <kbd>9</kbd></span>
+        <h3>Tools and methods</h3>
+        <span class="key-hint js">Press a key <kbd>1</kbd> – <kbd>9</kbd></span>
       </div>
       <div class="console">
         <div class="scope" id="demo">
@@ -353,7 +288,7 @@
             <span class="keycap">
               <span class="key-num" aria-hidden="true">5</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10m0-20v5M3 17l4-2m14 2-4-2"/></svg>
-              <span class="key-name">JMP & DOE</span>
+              <span class="key-name">JMP &amp; DOE</span>
             </span>
           </button>
           <button type="button" data-skill="sixsigma" data-summary="Spot a measurement outside the control limits." aria-controls="demo" aria-pressed="false" aria-keyshortcuts="6">
@@ -389,47 +324,30 @@
     </div>
   </section>
 
-  <!-- ===== Chess ===== -->
   <section class="section" id="chess" aria-labelledby="h-chess">
     <div class="wrap">
-      <div class="tool-intro">
-        <h2 class="section-title" id="h-chess" tabindex="-1">Chess</h2>
-        <p class="status chess-live"><span class="live-dot" aria-hidden="true"></span><span>Live from <a href="https://lichess.org/@/an_d22" target="_blank" rel="noopener">lichess.org/@/an_d22</a></span></p>
+      <div class="chess-head">
+        <h2 id="h-chess" tabindex="-1">Chess</h2>
+        <a href="https://lichess.org/@/an_d22" rel="noreferrer" target="_blank">an_d22 on Lichess <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="stats" id="c-stats">
-        <div class="stat lead"><p class="stat-label">Rapid</p><p class="stat-value">&mdash;</p><p class="stat-sub">Loading</p></div>
-        <div class="stat"><p class="stat-label">Bullet</p><p class="stat-value">&mdash;</p><p class="stat-sub">Loading</p></div>
-        <div class="stat"><p class="stat-label">Blitz</p><p class="stat-value">&mdash;</p><p class="stat-sub">Loading</p></div>
-      </div>
-      <p class="chess-note" id="c-note"></p>
-    </div>
-  </section>
-
-  <!-- ===== Contact ===== -->
-  <section class="section contact" id="contact" aria-labelledby="h-contact">
-    <div class="wrap">
-      <div class="contact-copy">
-        <h2 class="section-title" id="h-contact" tabindex="-1">Contact</h2>
-        <p class="contact-email"><a href="mailto:nguy1051@purdue.edu">nguy1051@purdue.edu</a></p>
-        <div class="actions contact-actions">
-          <a class="btn btn-primary" href="mailto:nguy1051@purdue.edu">Email me</a>
-          <button class="text-link" type="button" data-copy-email>Copy address</button>
-          <a class="text-link" href="https://www.linkedin.com/in/andrew-nguyen-91b88327a/" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="text-link" href="https://github.com/anguy22" target="_blank" rel="noopener">GitHub</a>
-        </div>
+      <div class="js" role="status" aria-atomic="true">
+        <dl id="c-stats"></dl>
+        <p id="c-note">Loading ratings…</p>
       </div>
     </div>
   </section>
-
 </main>
-
-<footer class="footer">
-  <div class="wrap footer-row">
-    <p>&copy; 2026 Andrew Nguyen</p>
-    <a href="#top">Back to top</a>
+<footer id="contact">
+  <div class="coda">
+    <p class="tag"><span class="dash"></span>Contact</p>
+    <h2 id="h-contact" tabindex="-1">Get in <em>touch.</em></h2>
+    <a href="mailto:nguy1051@purdue.edu" class="email">nguy1051@purdue.edu</a>
+    <button class="plain js" id="copy">Copy email</button>
+    <div class="socials"><a href="https://www.linkedin.com/in/andrew-nguyen-91b88327a/" rel="noreferrer">LinkedIn</a><a href="https://github.com/anguy22" rel="noreferrer">GitHub</a></div>
   </div>
+  <div class="signature"><h3>Étude in Si</h3><p>The opening key is B. In French solfège, that note is called <em>si</em>. On the periodic table, Si is silicon.</p>
+    <button id="encore" class="plain js">Replay the opening</button></div>
+  <div class="credit"><span>© 2026 Andrew Nguyen</span><a href="#top">Back to top</a></div>
 </footer>
-
-<script type="module" src="js/site.js?v=43"></script>
 </body>
 </html>

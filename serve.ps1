@@ -6,8 +6,7 @@
 #   .\serve.ps1 -NoOpen      -> don't launch a browser
 #
 # A server is REQUIRED: the site's scripts are ES modules, which browsers
-# block over file://. Double-clicking index.html loads the page without its
-# name drawing, toolbox, Galton board or live chess numbers.
+# block over file://. Use HTTP to preview animations, demos and live ratings.
 #
 # Ctrl+C to stop.
 # ---------------------------------------------------------------------------
@@ -50,7 +49,8 @@ $mime = @{
   ".jpg"="image/jpeg";                      ".jpeg"="image/jpeg"
   ".png"="image/png";                       ".ico"="image/x-icon"
   ".webp"="image/webp";                     ".gif"="image/gif"
-  ".mp3"="audio/mpeg";                      ".m4a"="audio/mp4"
+  ".mp4"="video/mp4";                       ".mp3"="audio/mpeg"
+  ".m4a"="audio/mp4"
   ".ogg"="audio/ogg";                       ".wav"="audio/wav"
   ".pdf"="application/pdf";                 ".woff2"="font/woff2"
   ".woff"="font/woff";                      ".ttf"="font/ttf"

@@ -24,7 +24,7 @@ toggle.addEventListener("click", async () => {
     setEnabled(enable);
     if (enable) {
       await context.resume();
-      chime(0);
+      chime(3);
     }
   } catch {
     setEnabled(false);

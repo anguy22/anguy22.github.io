@@ -1,81 +1,96 @@
-import { initProjects } from "./projects.js?v=43";
-import { initSkills } from "./skills.js?v=40";
-import { initChess } from "./chess.js?v=32";
-import { initExperience } from "./experience.js?v=43";
-import { chime } from "./sound.js?v=40";
+import { initProjects } from "./projects.js?v=44";
+import { initSkills } from "./skills.js?v=44";
+import { initChess } from "./chess.js?v=44";
+import { initExperience } from "./experience.js?v=44";
+import { chime } from "./sound.js?v=44";
 
-const EMAIL = "nguy1051@purdue.edu";
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const $ = selector => document.querySelector(selector);
+const root = document.documentElement;
+const menu = $("#menu");
+const nav = $("#nav-links");
 
-initExperience();
-
-initSkills();
-initProjects();
-
-/* ---------- Copy email ---------- */
-// A label that changes meaning arrives through a short blur, not a snap.
-const swap = (el, text) => {
-  el.textContent = text;
-  if (!reduce) el.animate([{ opacity: .2, filter: "blur(3px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 180, easing: "ease-out" });
-};
-$$("[data-copy-email]").forEach((btn) => {
-  let timer = 0;
-  btn.addEventListener("click", async () => {
-    const label = btn.dataset.label || (btn.dataset.label = btn.textContent);
-    try { await navigator.clipboard.writeText(EMAIL); }
-    catch { location.href = `mailto:${EMAIL}`; return; }
-    btn.style.minWidth = `${btn.offsetWidth}px`; // hold the width while the label changes
-    clearTimeout(timer);
-    if (!btn.classList.contains("copied")) swap(btn, "Copied");
-    btn.classList.add("copied");
-    chime(2, true);
-    timer = setTimeout(() => { swap(btn, label); btn.classList.remove("copied"); }, 2000);
-  });
+function openMenu(open) {
+  nav.classList.toggle("open", open);
+  menu.setAttribute("aria-expanded", open);
+  menu.textContent = open ? "Close" : "Menu";
+  if (open) nav.querySelector("a").focus({ preventScroll: true });
+}
+menu.onclick = () => openMenu(!nav.classList.contains("open"));
+document.addEventListener("focusin", e => {
+  if (nav.classList.contains("open") && e.target !== menu && !nav.contains(e.target)) openMenu(false);
+});
+document.addEventListener("click", e => {
+  if (nav.classList.contains("open") && e.target !== menu) openMenu(false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && nav.classList.contains("open")) {
+    openMenu(false);
+    menu.focus();
+  }
 });
 
-/* ---------- Nav ---------- */
-
-// Picking a section moves focus to its heading as well as scrolling there.
-$$('#nav-links a:not([href="#experience"])').forEach((a) => a.addEventListener("click", event => {
-  if (event.detail) return;
-  const heading = $(`${a.getAttribute("href")} .section-title`);
-  if (heading) setTimeout(() => heading.focus({ preventScroll: true }), 0);
-}));
-// Active link: the last section whose top has passed 40% of the viewport.
-const navMap = new Map($$("#nav-links a").map((a) => [a.getAttribute("href").slice(1), a]));
-const sections = $$("#experience, main > .section[id]");
-let navTick = false, current = null;
-function markNav() {
-  navTick = false;
-  const line = innerHeight * 0.4;
-  let id = null;
-  for (const s of sections) if (s.getBoundingClientRect().top <= line) id = s.id;
-  if (id === current) return;
-  current = id;
-  navMap.forEach((a, key) => (key === id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+const preference = matchMedia("(prefers-reduced-motion: reduce)");
+const motion = new EventTarget();
+const noMotion = () => preference.matches || !!navigator.connection?.saveData;
+function setPaused(paused) {
+  motion.matches = paused;
+  root.classList.toggle("still", paused);
+  root.classList.toggle("optin", !paused);
+  const label = paused ? "Enable motion" : "Pause motion";
+  $("#motion").title = label;
+  $("#motion").setAttribute("aria-label", label);
+  motion.dispatchEvent(new Event("change"));
 }
-addEventListener("scroll", () => { if (!navTick) { navTick = true; requestAnimationFrame(markNav); } }, { passive: true });
-addEventListener("resize", markNav);
-markNav();
+$("#motion").onclick = () => setPaused(!motion.matches);
+preference.addEventListener("change", () => setPaused(noMotion()));
+setPaused(noMotion());
 
-// Carry the stagger from the index into the sections below it.
-if (!reduce && window.IntersectionObserver) {
-  const reveal = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      reveal.unobserve(entry.target);
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
-      const parts = $$(".section-title, .contact-email, .contact-actions", entry.target);
-      parts.forEach((part, i) => part.animate([
-        { opacity: 0, transform: "translateY(18px)" },
-        { opacity: 1, transform: "none" }
-      ], { duration: 600, delay: 65 * i, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "backwards" }));
-    }
-  }, { rootMargin: "0px 0px -6%" });
-  $$("main > .section:not(#education)").forEach(section => reveal.observe(section));
+// The same control limits apply to every position of the slider.
+const input = $("#reading");
+function measure() {
+  const value = input.valueAsNumber;
+  const flag = Math.abs(value - 100) > 3;
+  const y = n => 66 - (n - 100) * 10;
+  const data = [99,101,100.5,98.5,99.5,101,100,101.5,99,100,99.5,value];
+  const points = data.map((n,i) => [9 + i * 31, y(n)]);
+  $("#nm").textContent = value + " nm";
+  input.setAttribute("aria-valuetext", value + " nanometers");
+  $("#finding").textContent = flag ? "Investigate this point" : "Within the limits";
+  $("#finding").classList.toggle("alert", flag);
+  $("#skills").classList.toggle("signal", flag);
+  const color = flag ? "#ffc58a" : "#c4ceff";
+  $("#spc").innerHTML = [97,100,103].map(n =>
+    `<path d="M8 ${y(n)}h350" stroke="#80849f" stroke-dasharray="${n === 100 ? "none" : "3 5"}"/>
+     <text x="366" y="${y(n)+5}" font-family="Mono" font-size="15" fill="#c7ccdb">${n}</text>`
+  ).join("") + `<polyline points="${points.join(" ")}" fill="none" stroke="${color}" stroke-width="2"/>` +
+    points.map(([x,y],i) => `<circle cx="${x}" cy="${y}" r="${i === 11 ? 5 : 3}" fill="${color}"/>`).join("");
 }
+input.oninput = measure;
+input.onchange = () => chime(Math.abs(input.valueAsNumber - 100) > 3 ? 0 : 3, true);
+measure();
 
-/* ---------- Chess (live) ---------- */
+const copy = $("#copy");
+let reset;
+copy.onclick = async () => {
+  const email = $(".email");
+  try {
+    await navigator.clipboard.writeText(email.textContent);
+    copy.textContent = "Copied";
+    chime(3, true);
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(email);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    copy.textContent = "Address selected";
+  }
+  clearTimeout(reset);
+  reset = setTimeout(() => { copy.textContent = "Copy email"; }, 2400);
+};
+
+root.classList.add("ready");
+initExperience(motion);
+initSkills(motion);
+initProjects(motion);
 initChess();

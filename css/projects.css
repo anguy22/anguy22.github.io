@@ -1,8 +1,7 @@
-#projects { padding-block: clamp(42px,7svh,96px); }
 .showcase.ready { display: grid; grid-template-columns: 1.65fr 1fr; gap: 5vw; align-items: center; }
 .project-film {
   display: none; position: relative; margin: 0; overflow: hidden; isolation: isolate;
-  background: #14171c; color: white; border-radius: clamp(20px,2.2vw,38px);
+  background: #14171c; color: white; border-radius: 8px;
   aspect-ratio: 5/3; box-shadow: 0 14px 32px -20px #19213888;
 }
 .showcase.ready .project-film { display: block; }
@@ -25,7 +24,7 @@
 .project-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 8px 0 -10px; }
 .project-links a {
   display: inline-flex; align-items: center; gap: 5px; min-height: 44px;
-  font: 500 15px var(--sans); color: var(--ink); text-underline-offset: 5px;
+  font: 500 15px var(--sans); color: var(--gold); text-underline-offset: 5px;
   text-decoration-color: #a9a9a9;
 }
 .project-links a:hover { text-decoration-color: currentColor; }
@@ -35,13 +34,13 @@
 .project-list button {
   width: 100%; background: none; display: flex; align-items: center; gap: 14px;
   font: 500 clamp(21px,2vw,35px)/1.2 var(--sans); padding: clamp(15px,1.55vw,26px) 0;
-  letter-spacing: -.04em; text-align: left; color: #646970;
+  letter-spacing: -.04em; text-align: left; color: var(--ink);
 }
 .project-list button::before { content: counter(project,decimal-leading-zero); font: 12px var(--font); letter-spacing: normal; }
-.project-list button:is(:hover,[aria-expanded=true]) { color: var(--ink); }
-.ready .project-list button::after { content: "+"; margin-left: auto; font-size: 20px; }
-.ready .project-list button[aria-expanded=true]::after { content: "−"; }
-.project-list h4 { color: #62666b; margin: 0 0 8px; font: 500 13px var(--font); }
+.project-list button:is(:hover,[aria-expanded=true]) { color: var(--white); }
+.showcase.ready .project-list button::after { content: "+"; margin-left: auto; font-size: 20px; }
+.showcase.ready .project-list button[aria-expanded=true]::after { content: "−"; }
+.project-list h4 { color: var(--gold); margin: 0 0 8px; font: 500 13px var(--font); }
 .project-list p { font: 400 clamp(16px,1.23vw,20px)/1.45 var(--sans); letter-spacing: -.01em; }
 .project-list article div { padding: 0 12px 24px 30px; }
 @media (max-width: 900px) {
