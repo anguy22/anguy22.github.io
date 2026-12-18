@@ -52,7 +52,7 @@ body.playing .hero-copy{opacity:0;transform:translateY(3rem)}
 body.playing .track{transform:scale(1.36)}
 .hero-copy,.track{transition:transform 1.18s var(--ease),opacity .75s}
 .press{position:relative;isolation:isolate}
-.rig{position:sticky;top:0;height:100svh;margin-bottom:-100svh;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;overflow:clip;z-index:-1}
+.rig{position:sticky;top:0;height:100svh;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;overflow:clip;z-index:-1}
 .rig:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,#15172d 0%,#0b0d17 37%,transparent 67%)}
 .track{mix-blend-mode:screen;position:relative;width:min(62vw,110svh,1050px);margin-right:max(0px,(100vw - 1770px)/2);aspect-ratio:7/6}
 .measure,.plates,.plate,.plate img,.plate video,#glints{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -170,6 +170,11 @@ html.still{scroll-behavior:auto}
 
 
 @media(min-width:801px){
+ /* The sticky artwork shares the first two rows and ends at Education. */
+ .press { display:grid; grid-template-columns:minmax(0,1fr); }
+ .rig { grid-area:1 / 1 / 3 / 2; align-self:start; }
+ #top { grid-area:1 / 1; }
+ #experience { grid-area:2 / 1; }
  .rig .track{transition:transform 1s var(--ease),width .8s var(--ease)}
  .rig.reading .track{width:min(54vw,99svh,920px)}
  .rig.reading{padding-right:max(0px,1.2vw)}
