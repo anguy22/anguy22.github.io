@@ -1,7 +1,7 @@
 import { initSkills } from "./skills.js?v=37";
 import { initChess } from "./chess.js?v=32";
 import { initExperience } from "./experience.js?v=37";
-import { initEducation } from "./education.js?v=36";
+import { initEducation } from "./education.js?v=38";
 import { chime } from "./sound.js?v=36";
 
 const EMAIL = "nguy1051@purdue.edu";

@@ -10,7 +10,9 @@ Edit the six `.role` articles in [index.html](index.html). The homepage takes ea
 
 ## Education scale
 
-Add a finished term as another `<li>` in the `.terms` list in [index.html](index.html), with the date grades posted (`data-date`) and the GPA after that term (`data-gpa`). Also update the GPA in `.academic`, which shows without JavaScript. [education.js](js/education.js) draws the four-year scale from that list. The playhead follows the scroll and stops at today's date.
+Add a finished term as another `<li>` in the `.terms` list in [index.html](index.html), with the date grades posted (`data-date`) and the GPA after that term (`data-gpa`). Also update the GPA in `.academic`, which shows without JavaScript. [education.js](js/education.js) draws the four-year scale from that list. The section holds still while the scroll moves the playhead to today's date. If the section is too tall for the screen, it scrolls normally and the playhead still follows the scroll.
+
+Scholarships and certifications appear as the playhead reaches their term. Each `<li>` in `.credentials` takes a `data-date` near the middle of its term, which sets when it drops in. Its `<span>` gives the term name shown beside it.
 
 ## Skills
 

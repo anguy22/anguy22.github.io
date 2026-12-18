@@ -1,13 +1,18 @@
 import { chime, bonk } from "./sound.js?v=36";
 
-// Education: a four-year scale. The playhead follows the scroll up to today, and each
-// finished term drops its GPA onto the scale. The readout takes the dips like hits in a game.
+// Education: a four-year scale. While the section holds still under the nav, the scroll moves the
+// playhead from the first day to today. Each finished term drops its GPA onto the scale, and the
+// readout takes the dips like hits in a game. Scholarships and certifications drop into their
+// lists when the playhead reaches their term.
 const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 const ease = "cubic-bezier(.16, 1, .3, 1)";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const CLASSES = ["Freshman", "Sophomore", "Junior", "Senior"];
 // The plot starts at 3.85, so a dip of a few hundredths looks like a cliff.
 const LOW = 3.85;
+// The pinned run lasts 1.8 screen heights of scroll, and its last 12% holds at today.
+const RUN = 1.8, HOLD = .12;
+const clamp = v => Math.max(0, Math.min(1, v));
 const month = date => {
   const [y, m, d = 1] = date.split("-").map(Number);
   return y * 12 + m - 1 + (d - 1) / 31;
@@ -21,37 +26,50 @@ const make = (tag, name, parent) => {
 
 export function initEducation() {
   const box = document.querySelector(".semesters");
-  const row = document.querySelector("#education .university");
+  const section = box?.closest("section");
+  const row = section?.querySelector(".university");
   if (!box || !row) return;
+  const wrap = box.parentElement;
+  const title = section.querySelector(".section-title");
+  const bar = document.querySelector(".nav");
   const first = month(box.dataset.start), span = month(box.dataset.end) - first;
   const at = date => (month(date) - first) / span;
   const terms = [...box.querySelectorAll(".terms li")].map(li => ({
     x: at(li.dataset.date), gpa: +li.dataset.gpa, name: li.firstChild.textContent.trim()
   }));
   if (!terms.length) return;
+  // Scholarships and certifications. Entries from the same term land a beat apart, left to right.
+  const awards = [...section.querySelectorAll(".credentials li[data-date]")].map(li => ({ li, x: at(li.dataset.date), on: false }));
+  const dates = [...new Set(awards.map(a => a.x))].sort((a, b) => a - b);
+  awards.forEach((a, i) => {
+    const before = awards.slice(0, i).filter(b => b.x === a.x).length;
+    if (before) a.li.style.setProperty("--lag", `${before * .12}s`);
+  });
   const now = new Date();
   const today = at(`${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`);
-  // The playhead stops at today, and always far enough along to show the latest result.
-  const end = Math.min(1, Math.max(today, terms.at(-1).x + .001));
+  // The playhead stops at today, and always far enough along to show the latest entry.
+  const end = Math.min(1, Math.max(today, ...[...terms, ...awards].map(e => e.x + .001)));
   const level = gpa => 22 + 78 * (4 - gpa) / (4 - LOW);
 
   const chart = make("div", "chart", box);
   chart.setAttribute("aria-hidden", "true");
   const plot = make("div", "plot", chart);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("class", "steps");
+  svg.setAttribute("class", "trend");
   svg.setAttribute("viewBox", "0 0 1000 100");
   svg.setAttribute("preserveAspectRatio", "none");
   const line = document.createElementNS(svg.namespaceURI, "path");
   line.setAttribute("vector-effect", "non-scaling-stroke");
-  // GPA holds between results, so the line steps at the end of each term.
-  line.setAttribute("d", terms.reduce((d, t, i) => d + (i ? ` H${t.x * 1000} V${level(t.gpa)}` : `M${t.x * 1000} ${level(t.gpa)}`), "") + ` H${end * 1000}`);
+  // A straight line from each result to the next.
+  line.setAttribute("d", terms.map((t, i) => `${i ? "L" : "M"}${t.x * 1000} ${level(t.gpa)}`).join(" "));
   svg.append(line);
   plot.append(svg);
-  const points = terms.map(t => {
+  const points = terms.map((t, i) => {
     const point = make("span", "pt", plot);
     point.style.left = t.x * 100 + "%";
     point.style.top = level(t.gpa) + "%";
+    // After a drop the line comes in from above, so the label goes underneath.
+    if (i && terms[i - 1].gpa > t.gpa) point.classList.add("under");
     make("b", "", point).textContent = t.gpa.toFixed(2);
     return point;
   });
@@ -91,7 +109,10 @@ export function initEducation() {
   const slots = [0, 1, 2, 3].map(() => make("span", "slot", value));
   const shine = make("span", "shine", value);
   const caption = make("span", "gpa-term", hud);
-  box.closest("section").classList.add("scaled");
+  // "still" keeps the first state from animating in.
+  section.classList.add("scaled", "still");
+  const probe = make("div", "edu-probe", document.body);
+  probe.setAttribute("aria-hidden", "true");
 
   // Each character rolls on its own, like a mechanical counter: up for gains, down for drops.
   function digits(text, dir) {
@@ -177,22 +198,44 @@ export function initEducation() {
     if (!live || !forward || !motion.matches || gpa === null) return;
     const point = points[i];
     point.animate([{ transform: "scale(2.4)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: ease });
-    if (before === null) perfect();
+    // A jump straight past the first term skips the celebration unless it lands on 4.00.
+    if (before === null) { if (gpa === 4) perfect(); }
     else if (gpa < before) hit(before - gpa, point, before === 4);
     else if (gpa > before) heal(gpa - before, point);
   }
 
+  // Pin only when the section fits under the nav: all of it if it can, otherwise with the title
+  // tucked under the nav. Screens too short for either scroll through the scale as before.
+  let pinned = false, top = 0, run = 1, pad = 0;
+  function measure() {
+    const view = probe.offsetHeight, nav = bar ? bar.offsetHeight : 0, room = view - nav;
+    const full = wrap.offsetHeight, lead = row.offsetTop, stage = full - lead;
+    const gap = lead - (title ? title.offsetTop + title.offsetHeight : 0);
+    let y = null;
+    if (motion.matches && full + 24 <= room) y = nav + (room - full) / 2;
+    else if (motion.matches && stage + 16 <= room) y = nav - lead + Math.min(gap, (room - stage) / 2);
+    pinned = y !== null;
+    section.classList.toggle("pinned", pinned);
+    if (pinned) {
+      top = Math.round(y);
+      run = Math.round(RUN * view);
+      section.style.setProperty("--edu-top", `${top}px`);
+      section.style.setProperty("--edu-run", `${run}px`);
+    }
+    pad = parseFloat(getComputedStyle(section).paddingTop) || 0;
+  }
+
   function progress() {
     if (!motion.matches) return 1;
-    const top = chart.getBoundingClientRect().top;
-    // Runs while the scale rises from the bottom of the screen to the upper third.
-    // The last 15% holds at today so the latest result does not hide at the very end.
-    return Math.max(0, Math.min(1, (.95 * innerHeight - top) / (.75 * innerHeight) / .85));
+    // Pinned: how far the page has moved since the section stopped under the nav.
+    if (pinned) return clamp((top - section.getBoundingClientRect().top - pad) / run);
+    // Otherwise the scale plays while it rises from the bottom of the screen to the upper third.
+    return clamp((.95 * innerHeight - chart.getBoundingClientRect().top) / (.75 * innerHeight));
   }
   let tick = 0, place = -1;
   function paint() {
     tick = 0;
-    const x = end * progress();
+    const x = end * Math.min(1, progress() / (1 - HOLD));
     if (x !== place) {
       place = x;
       chart.style.setProperty("--x", x);
@@ -201,17 +244,33 @@ export function initEducation() {
     }
     const passed = terms.filter(t => x >= t.x).length - 1;
     if (passed !== shown) show(passed, passed > shown);
+    let landed = -1;
+    for (const a of awards) {
+      const on = x >= a.x;
+      if (on === a.on) continue;
+      a.on = on;
+      a.li.classList.toggle("got", on);
+      if (on) landed = Math.max(landed, dates.indexOf(a.x));
+    }
+    // Each term that brings an award rings a note, a step higher each time.
+    if (landed >= 0 && live && motion.matches) chime(1 + landed, true);
     live = true;
   }
+
   let near = false;
   new IntersectionObserver(([entry]) => {
     near = entry.isIntersecting;
     if (near) paint();
-  }, { rootMargin: "120px 0px" }).observe(chart);
+  }, { rootMargin: "120px 0px" }).observe(section);
   addEventListener("scroll", () => { if (near && !tick) tick = requestAnimationFrame(paint); }, { passive: true });
-  addEventListener("resize", () => { if (near) paint(); });
-  motion.addEventListener("change", paint);
+  const refit = () => { measure(); if (near) paint(); };
+  addEventListener("resize", refit);
+  new ResizeObserver(refit).observe(wrap);
+  motion.addEventListener("change", () => { measure(); paint(); });
+  measure();
   live = false;
   paint();
-  live = true;
+  // Commit the first state, then let later changes animate.
+  void section.offsetWidth;
+  requestAnimationFrame(() => section.classList.remove("still"));
 }
