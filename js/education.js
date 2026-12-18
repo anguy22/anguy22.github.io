@@ -1,78 +1,92 @@
-import { chime } from "./sound.js?v=36";
+import { impact } from "./sound.js?v=40";
 
 const clamp = n => Math.max(0, Math.min(n, 1));
-const month = date => {
-  const [year, m] = date.split("-").map(Number);
-  return year * 12 + m;
-};
+const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 
 export function initEducation() {
   const section = document.getElementById("education");
   const wrap = section.querySelector(".wrap");
-  const nav = document.querySelector(".nav");
   const record = section.querySelector(".record");
-  const calendar = record.querySelector(".calendar");
-  const canvas = calendar.querySelector("canvas");
+  const years = [...record.querySelectorAll(".year")];
+  const [prev, next] = record.querySelectorAll(".year-nav button");
+  const count = record.querySelector(".year-nav span");
+  const canvas = record.querySelector("canvas");
   const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-  const narrow = matchMedia("(max-width: 950px)");
-  const events = [...calendar.querySelectorAll("ol > li")].map(node => ({
-    node, month: month(node.dataset.date), award: node.classList.contains("milestone")
-  }));
-  const first = month(record.dataset.start);
-  const last = Math.max(...events.map(e => e.month));
-  const keys = [...record.querySelectorAll("button")];
-  record.classList.add("drawn");
+  const nav = document.querySelector(".nav");
+  const pad = i => String(i).padStart(2, "0");
+  record.classList.add("enhanced");
+  let active = 0, anchor, travel, length, depth, near = false, frame = 0;
+  let pointer = null, current = 0, firstReveal = true;
 
-  // On desktop the spacing represents elapsed months. On phones the pins
-  // follow the actual text rows, so a wrapped name never covers the next date.
-  let length, depth, vertical, hold, anchor, padding;
-  function measure() {
-    vertical = narrow.matches;
-    const room = innerHeight - nav.offsetHeight;
-    const spare = room - wrap.offsetHeight;
-    hold = !vertical && motion.matches && spare >= 28 ? Math.round(innerHeight * .7) : 0;
-    padding = parseFloat(getComputedStyle(section).paddingTop);
-    anchor = nav.offsetHeight + Math.min(padding, spare / 2);
-    section.classList.toggle("held", hold > 0);
-    section.style.setProperty("--anchor", anchor + "px");
-    section.style.setProperty("--travel", hold + "px");
-    const box = canvas.getBoundingClientRect();
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(box.width * ratio);
-    canvas.height = Math.round(box.height * ratio);
-    length = vertical ? box.height : box.width;
-    depth = vertical ? box.width : box.height;
-    // Draw in the same coordinate system in either orientation.
-    if (vertical) ctx.setTransform(0, ratio, -ratio, 0, box.width * ratio, 0);
-    else ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    for (const e of events) {
-      if (vertical) {
-        const label = e.node.querySelector("h4") || e.node;
-        e.at = (e.node.offsetTop + label.offsetHeight / 2) / length;
-      } else {
-        e.at = .96 * (e.month - first) / (last - first);
-        if (e.award) {
-          const bounds = e.node.getBoundingClientRect();
-          e.start = bounds.left - box.left;
-          e.end = e.start + Math.max(...[...e.node.querySelectorAll("li > span")].map(label =>
-            label.getBoundingClientRect().right - bounds.left));
-        } else e.node.style.setProperty("--at", e.at * 100 + "%");
-      }
-    }
-    if (frame) cancelAnimationFrame(frame);
-    paint();
+  // Keep the impact local to the score, even when a visitor scrolls quickly.
+  function stop(year) {
+    year.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    year.querySelectorAll(".score i, .cap").forEach(fragment => fragment.remove());
   }
+  function burst(year) {
+    impact(active);
+    if (!motion.matches) return;
+    stop(year);
+    const score = year.querySelector(".score");
+    const number = score.querySelector("strong");
+    number.animate([
+      { transform: "scale(.38) rotate(-9deg)", opacity: .2 },
+      { transform: "scale(1.19) rotate(3deg)", opacity: 1, offset: .26 },
+      { transform: "scale(.94) rotate(-1deg)", offset: .52 },
+      { transform: "scale(1.025)", offset: .76 },
+      { transform: "none" }
+    ], { duration: 540, easing: "ease-out" });
+    const cap = document.getElementById("cap-art").content.firstElementChild.cloneNode(true);
+    score.append(cap);
+    cap.animate([
+      { transform: "translate(60%,30%) rotate(40deg) scale(.3)", opacity: 0 },
+      { transform: "translate(5%,-145%) rotate(-30deg)", opacity: 1, offset: .35 },
+      { transform: "translate(-18%,-47%) rotate(-19deg)", offset: .56 },
+      { transform: "translate(-18%,-55%) rotate(-15deg)", opacity: 1, offset: .83 },
+      { transform: "translate(-26%,-85%) rotate(-25deg)", opacity: 0 }
+    ], { duration: 1380, easing: "ease-out", delay: 90, fill: "backwards" }).onfinish = () => cap.remove();
+    const width = number.offsetWidth, height = number.offsetHeight;
+    for (let i = 0; i < 16; i++) {
+      const angle = i * Math.PI / 8;
+      const x = Math.cos(angle) * width * .52;
+      const y = Math.sin(angle) * height * .65;
+      const piece = document.createElement("i");
+      score.append(piece);
+      const at = k => `translate(${x*k}px,${y*k}px) rotate(${angle + 1.57}rad) scale(${2-k})`;
+      piece.animate([
+        { transform: at(.65), opacity: 0 }, { transform: at(1), opacity: 1, offset: .25 },
+        { transform: at(i%2 ? 1.32 : 1.53), opacity: 0 }
+      ], { delay: 70, duration: 490, easing: "ease-out", fill: "backwards" }).onfinish = () => piece.remove();
+    }
+    year.querySelectorAll("li").forEach((award, i) => {
+      award.animate([
+        { transform: "translateY(-18px) rotate(-3deg)", opacity: 0 },
+        { transform: "translateY(4px) rotate(1deg)", opacity: 1, offset: .56 },
+        { transform: "translateY(-2px)", offset: .78 }, { transform: "none" }
+      ], { delay: 110 + 145 * i, duration: 420, fill: "backwards", easing: "ease-out" });
+    });
+  }
+  function show(index, play) {
+    stop(years[active]);
+    active = index;
+    years.forEach((year, i) => {
+      year.classList.toggle("current", i === index);
+      year.inert = i !== index;
+    });
+    count.textContent = pad(index + 1) + " / " + pad(years.length);
+    prev.disabled = index === 0;
+    next.disabled = index === years.length - 1;
+    if (play) { firstReveal = false; burst(years[index]); }
+  }
+  years.forEach(year => year.querySelector(".score").onclick = () => burst(year));
+  show(0, false);
 
-  // Each sliver is one facet of a brushed-metal ribbon. The relief is
-  // decorative. Only the dated pins and printed values encode results.
   function draw(position) {
     ctx.clearRect(0, 0, length, depth);
-    const count = Math.round(length / (vertical ? 5 : 6));
+    const count = Math.round(length / 6);
     const step = length / count;
-    const center = depth / 2 + (vertical ? 0 : 7);
-    const height = depth - (vertical ? 0 : 20);
+    const center = depth / 2;
+    const height = depth;
     for (let i = 0; i < count; i++) {
       const u = (i + .5) / count;
       const distance = (u - position) * 8;
@@ -95,93 +109,78 @@ export function initEducation() {
       ctx.fillRect(u * length - width / 2, y, width, h);
     }
     ctx.globalAlpha = 1;
-
-    for (const e of events) {
-      const x = e.at * length;
-      const fromTop = vertical || e.award;
-      const active = e.award && (!record.dataset.focus || e.node.querySelector("." + record.dataset.focus));
-      const proximity = Math.max(0, 1 - Math.abs(e.at - position) * 11);
-      ctx.lineWidth = 1;
-      if (e.award && !vertical) {
-        ctx.strokeStyle = active ? "#ae915e99" : "#96999f66";
-        ctx.beginPath();
-        ctx.moveTo(e.start, 15);
-        ctx.lineTo(Math.max(x, e.end), 15);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = active ? "#9b783b" : "#484c52";
-      ctx.beginPath();
-      ctx.moveTo(x, vertical ? 3 : fromTop ? 15 : depth - 5);
-      ctx.lineTo(x, center);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(x, center, (active ? 5 : 3.5) + (motion.matches ? proximity * 2 : 0), 0, Math.PI * 2);
-      ctx.fillStyle = active ? "#b18b49" : "#292b30";
-      ctx.fill();
-      ctx.strokeStyle = "#fff";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
   }
 
-  let pointer = null, frame = 0, inView = false, current;
+  function start() {
+    return section.getBoundingClientRect().top + scrollY + padding - anchor;
+  }
   function paint() {
     frame = 0;
-    // Sweep the reflection along the same axis as the timeline.
-    const scroll = hold
-      ? clamp((anchor - section.getBoundingClientRect().top - padding) / hold)
-      : clamp((innerHeight * .78 - calendar.getBoundingClientRect().top) / calendar.offsetHeight);
-    const target = motion.matches ? pointer ?? scroll : .5;
-    if (current == null || !motion.matches || Math.abs(current - target) < .001) current = target;
-    else current += (target - current) * .16;
-    draw(current);
+    const progress = travel ? clamp((scrollY - start()) / travel) : active / (years.length - 1);
+    const index = travel ? Math.min(years.length - 1, Math.floor(progress * years.length)) : active;
+    if (active !== index) show(index, near && !firstReveal);
+    if (near && firstReveal && record.getBoundingClientRect().top < innerHeight * .63) {
+      firstReveal = false;
+      burst(years[active]);
+    }
+    const target = motion.matches ? pointer ?? progress : .5;
+    current = Math.abs(current - target) < .001 || !motion.matches ? target : current + (target - current) * .16;
+    if (ctx) draw(current);
     if (current !== target) schedule();
   }
   function schedule() {
-    if (inView && !frame) frame = requestAnimationFrame(paint);
+    if (near && !frame) frame = requestAnimationFrame(paint);
   }
-  calendar.addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse" || !motion.matches) return;
-    const box = canvas.getBoundingClientRect();
-    pointer = clamp((vertical ? e.clientY - box.top : e.clientX - box.left) / length);
+
+  let padding;
+  function measure() {
+    const room = innerHeight - nav.offsetHeight;
+    const spare = room - wrap.offsetHeight;
+    padding = parseFloat(getComputedStyle(section).paddingTop);
+    anchor = nav.offsetHeight + Math.min(padding, spare / 2);
+    travel = motion.matches && spare >= 10 ? Math.round(innerHeight * .67 * years.length) : 0;
+    section.classList.toggle("held", travel > 0);
+    section.style.setProperty("--anchor", anchor + "px");
+    section.style.setProperty("--travel", travel + "px");
+    length = canvas.clientWidth;
+    depth = canvas.clientHeight;
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(length * ratio);
+    canvas.height = Math.round(depth * ratio);
+    ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (frame) cancelAnimationFrame(frame);
+    paint();
+  }
+
+  function go(index) {
+    if (index < 0 || index >= years.length) return;
+    if (travel) {
+      scrollTo({ top: start() + travel * (index + .5) / years.length, behavior: "instant" });
+    }
+    show(index, true);
+    schedule();
+  }
+  prev.onclick = () => go(active - 1);
+  next.onclick = () => go(active + 1);
+  record.addEventListener("keydown", e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || !["ArrowRight","ArrowLeft"].includes(e.key)) return;
+    e.preventDefault();
+    go(active + (e.key === "ArrowRight" ? 1 : -1));
+    years[active].querySelector(".score").focus({ preventScroll: true });
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    pointer = clamp(e.offsetX / length);
     schedule();
   });
-  calendar.addEventListener("pointerleave", () => { pointer = null; schedule(); });
-  keys.forEach((key, i) => {
-    key.onclick = () => {
-      const enable = key.getAttribute("aria-pressed") !== "true";
-      for (const k of keys) k.setAttribute("aria-pressed", String(enable && k === key));
-      if (enable) record.dataset.focus = key.dataset.kind;
-      else delete record.dataset.focus;
-      chime(i + 1, true);
-      schedule();
-    };
-  });
-  const enter = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    enter.disconnect();
-    if (!motion.matches) return;
-    const ease = "cubic-bezier(.16,1,.3,1)";
-    const clip = vertical ? "inset(0 0 100% 0)" : "inset(0 100% 0 0)";
-    canvas.animate([{ clipPath: clip }, { clipPath: "inset(0)" }], { duration: 1050, easing: "cubic-bezier(.3,0,.35,1)" });
-    for (const e of events) {
-      e.node.animate([{ opacity: 0, translate: "0 9px" }, { opacity: 1, translate: "0 0" }],
-        { duration: 520, easing: ease, delay: e.at * 740, fill: "backwards" });
-    }
-  }, { rootMargin: "0px 0px -10%" });
-  enter.observe(calendar);
+  canvas.addEventListener("pointerleave", () => { pointer = null; schedule(); });
   new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
-    if (inView) measure();
-  }, { rootMargin: "100px" }).observe(calendar);
-  const resize = new ResizeObserver(measure);
-  resize.observe(wrap);
-  resize.observe(calendar);
+    near = entry.isIntersecting;
+    if (near) schedule();
+  }).observe(record);
+  addEventListener("scroll", () => { pointer = null; schedule(); }, { passive: true });
   addEventListener("resize", measure);
-  addEventListener("scroll", () => {
-    pointer = null;
-    if (motion.matches) schedule();
-  }, { passive: true });
-  motion.addEventListener("change", measure);
+  new ResizeObserver(measure).observe(wrap);
+  motion.addEventListener("change", () => { stop(years[active]); measure(); });
   measure();
 }

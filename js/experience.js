@@ -1,4 +1,4 @@
-import { chime } from "./sound.js?v=36";
+import { chime } from "./sound.js?v=40";
 
 const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 const mobile = matchMedia("(max-width: 760px)");
@@ -48,16 +48,7 @@ export function initExperience() {
     img.sizes = "(max-width: 760px) 70vw, (max-width: 1644px) 15vw, 244px";
     img.loading = mobile.matches && i > 1 ? "lazy" : "eager";
     print.append(img);
-    const handles = document.createElement("span");
-    handles.className = "handles";
-    handles.setAttribute("aria-hidden", "true");
-    for (const x of [0,50,100]) for (const y of [0,50,100]) {
-      if (x === 50 && y === 50) continue;
-      const dot = handles.appendChild(document.createElement("i"));
-      dot.style.left = x + "%";
-      dot.style.top = y + "%";
-    }
-    link.append(name, print, handles);
+    link.append(name, print);
     li.append(link);
     row.append(li);
     link.addEventListener("pointerenter", e => {
@@ -81,7 +72,7 @@ export function initExperience() {
     marker.setAttribute("aria-label", label(i));
     marker.addEventListener("click", () => go(i));
     markers.append(marker);
-    return { li, link, name, print, img, handles, marker };
+    return { li, link, name, print, img, marker };
   });
   root.classList.add("enhanced");
   const count = find(".index-count");
@@ -250,8 +241,8 @@ export function initExperience() {
     // Match the mobile image crop throughout the transition.
     const focus = getComputedStyle(art.querySelector("img")).objectPosition.split(" ")[1];
     startHeight = card.print.offsetHeight;
-    origin = { x: source.left - base.left, y: source.top - base.top + card.name.offsetHeight, w: source.width };
-    destination = { x: target.left - base.left, y: target.top - base.top, w: target.width, h: target.height, focus: parseFloat(focus) / 100 };
+    origin = { x: source.left - base.left, y: source.top - base.top + card.name.offsetHeight, w: source.width, radius: parseFloat(getComputedStyle(card.print).borderRadius) };
+    destination = { x: target.left - base.left, y: target.top - base.top, w: target.width, h: target.height, radius: parseFloat(getComputedStyle(art).borderRadius), focus: parseFloat(focus) / 100 };
     flight = card.img.cloneNode();
     flight.className = "flying-print";
     flight.loading = "eager";
@@ -335,7 +326,8 @@ export function initExperience() {
       const x = origin.x + (destination.x - origin.x) * t;
       const y = origin.y + (destination.y - origin.y) * t - cut * scale;
       flight.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
-      flight.style.clipPath = `inset(${cut}px 0 ${crop - cut}px)`;
+      const radius = (origin.radius * (1 - t) + destination.radius * t) / scale;
+      flight.style.clipPath = `inset(${cut}px 0 ${crop - cut}px round ${radius}px)`;
     }
     for (const role of roles) role.querySelector(".art").style.opacity = pinned && p < 1 ? 0 : 1;
     nav.style.setProperty("--spin", (t * 135) + "deg");
@@ -416,14 +408,12 @@ export function initExperience() {
   }
   const rise = [{ opacity: 0, transform: "translateY(15px)" }, { opacity: 1, transform: "none" }];
   show(intro, rise, 640, 20);
-  cards.forEach(({ name, print, img, handles }, i) => {
+  cards.forEach(({ name, print, img }, i) => {
     const delay = 220 + 105 * i;
     show(print, [{ clipPath: "inset(100% 0 0 0)", transform: "translateY(30px)" },
       { clipPath: "inset(0 0 0 0)", transform: "none" }], 600, delay);
     show(img, [{ transform: "scale(1.2)" }, { transform: "scale(1)" }], 960, delay);
     show(name, rise, 420, delay + 360);
-    show(handles, [{ opacity: 0 }, { opacity: 1, offset: .11 }, { opacity: 1, offset: .72 }, { opacity: 0 }], 880, delay + 530);
-    for (const square of handles.children) show(square, [{ transform: "scale(0)" }, { transform: "none" }], 180, delay + 530);
   });
   show(foot, [{ opacity: 0 }, { opacity: 1 }], 520, 680);
   ruler.forEach((bar, i) => show(bar, [{ transform: "scaleY(0)" }, { transform: "scaleY(2.2)", offset: .56 }, { transform: "scaleY(1)" }], 470, 680 + i * 7));

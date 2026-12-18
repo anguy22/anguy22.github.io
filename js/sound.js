@@ -55,3 +55,20 @@ export function chime(index, short = false) {
     voice(f * 1.5, now + .085, .16, .74);
   }
 }
+
+// A short kick under the glass note when a year's GPA lands.
+export function impact(year) {
+  if (!context || toggle.getAttribute("aria-pressed") !== "true") return;
+  const now = context.currentTime;
+  const kick = context.createOscillator();
+  const gain = context.createGain();
+  kick.frequency.setValueAtTime(215, now);
+  kick.frequency.exponentialRampToValueAtTime(54, now + .13);
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(.48, now + .006);
+  gain.gain.exponentialRampToValueAtTime(.0001, now + .28);
+  kick.connect(gain).connect(master);
+  kick.start(now);
+  kick.stop(now + .3);
+  chime(year + 1, true);
+}

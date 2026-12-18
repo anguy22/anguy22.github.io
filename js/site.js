@@ -1,8 +1,8 @@
-import { initSkills } from "./skills.js?v=37";
+import { initSkills } from "./skills.js?v=40";
 import { initChess } from "./chess.js?v=32";
-import { initExperience } from "./experience.js?v=37";
-import { initEducation } from "./education.js?v=39";
-import { chime } from "./sound.js?v=36";
+import { initExperience } from "./experience.js?v=40";
+import { initEducation } from "./education.js?v=40";
+import { chime } from "./sound.js?v=40";
 
 const EMAIL = "nguy1051@purdue.edu";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -66,7 +66,7 @@ if (!reduce && window.IntersectionObserver) {
       if (!entry.isIntersecting) continue;
       reveal.unobserve(entry.target);
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
-      const parts = $$(".section-title, .university, .record-key, .contact-email, .contact-actions", entry.target);
+      const parts = $$(".section-title, .university, .contact-email, .contact-actions", entry.target);
       parts.forEach((part, i) => part.animate([
         { opacity: 0, transform: "translateY(18px)" },
         { opacity: 1, transform: "none" }
