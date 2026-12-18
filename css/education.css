@@ -3,89 +3,37 @@
   background: linear-gradient(150deg,#fff 35%,#f7f8fa 78%,#fff);
   padding-block: clamp(36px, 7svh, 96px);
 }
-.edu-heading, .university, .year-nav, .honors li { display: flex; align-items: center; }
-.edu-heading { justify-content: space-between; gap: 12px; align-items: baseline; }
+.edu-heading, .university, .academic, .academic-lists li { display: flex; align-items: center; }
+.edu-heading { justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .edu-heading .section-title { margin: 0; }
-.edu-heading > span, .year-nav, .year span:not(li span) {
-  font: 500 clamp(12px, 1vw, 16px)/1.35 var(--font);
+.edu-heading span, .academic, .academic-lists h3, .academic-lists span {
+  font: 500 clamp(12px, 1vw, 15px)/1.4 var(--font);
   color: #555960;
 }
-.university { gap: clamp(16px, 2vw, 36px); margin-top: clamp(24px, 4.5svh, 62px); }
-.university img { width: clamp(72px, 7.3vw, 114px); height: auto; }
-.university h3 { font-size: clamp(26px, 2.55vw, 42px); font-weight: 500; line-height: 1.22; letter-spacing: -.044em; }
-.university p { color: var(--ink-2); font-size: clamp(16px, 1.26vw, 20px); line-height: 1.45; letter-spacing: -.016em; }
-.university p span::before { content: "· "; }
-#education .record { position: relative; margin-top: clamp(24px,4svh,50px); border-top: 1px solid var(--fine); }
-.year-nav { position: absolute; right: 0; bottom: calc(100% + clamp(24px,4svh,50px) + 6px); gap: 14px; }
-.year-nav button {
-  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
-  background: linear-gradient(#fff,#e3e5e8); border: 1px solid #c2c5cb; cursor: pointer;
-  color: #202124; transition: transform .2s, opacity .2s;
-}
-.year-nav svg { width: 21px; stroke: currentColor; stroke-width: 1.6; fill: none; }
-.year-nav button:disabled { opacity: .38; cursor: default; }
-.year-nav button:enabled:hover { transform: scale(1.08); }
-.year-nav button:active { transform: scale(.96); }
-.years { display: grid; }
-.year {
-  display: grid; grid-template-columns: 1fr 1.24fr auto; gap: 3vw; align-items: center;
-  padding: clamp(32px, 6svh, 76px) 0;
-}
-.enhanced .year { grid-area: 1 / 1; visibility: hidden; }
-.enhanced .year.current { visibility: visible; }
-.year-label h4 { margin: 8px 0 0; font: 500 clamp(32px,3.55vw,64px)/1.06 var(--sans); letter-spacing: -.055em; }
-.honors ul { margin-top: 12px; }
-.honors li { gap: .55em; font-size: clamp(16px,1.42vw,22px); line-height: 1.35; letter-spacing: -.025em; }
-.honors li + li { margin-top: 8px; }
-.honors svg { width: 1.1em; height: 1.1em; flex-shrink: 0; color: var(--gold); }
-.grades { grid-column: 3; grid-row: 1; text-align: right; min-width: 17vw; }
-.score {
-  position: relative; display: flex; align-items: baseline; gap: 9px; margin: 0 0 8px auto;
-  font: 500 14px var(--font); border: none; background: none; color: var(--ink); cursor: pointer; padding: 0;
-}
-.score .cap { position: absolute; width: 42%; top: -6%; left: -4%; pointer-events: none; }
-.score strong { padding-right: .09em; font: 500 clamp(74px,7.8vw,138px)/.98 var(--sans); letter-spacing: -.075em; }
-@supports (background-clip: text) {
-  .score strong { background: var(--metal); background-clip: text; color: transparent; }
-}
-.score i { position: absolute; pointer-events: none; left: 44%; top: 50%; width: 5px; height: 15px; border-radius: 4px; background: var(--gold); }
-.score i:nth-child(odd) { background: #686c74; height: 10px; }
-.record canvas { width: 100%; height: clamp(118px, 20svh, 240px); }
-#education.held { overflow-anchor: none; }
-#education.held .wrap { position: sticky; top: var(--anchor); }
-#education.held::after { content: ""; display: block; height: var(--travel); }
-html:not(.js) .record :is(canvas,.year-nav) { display: none; }
-html:not(.js) .score { pointer-events: none; }
-@media (max-width: 950px) {
-  .year { grid-template-columns: 1fr auto; gap: 24px; padding-block: 26px; }
-  .grades { grid-column: 2; }
-  .honors { grid-column: 1/-1; }
-  .university { padding-right: 184px; }
+.university { gap: clamp(12px, 2vw, 34px); margin: clamp(26px,4vw,54px) 0; }
+.university img { width: clamp(50px, 7vw, 108px); height: auto; }
+.university h3 { font-size: clamp(24px,2.6vw,44px); font-weight: 500; line-height: 1.15; letter-spacing: -.04em; }
+.university div p, .academic-lists li { font-size: clamp(16px,1.25vw,20px); line-height: 1.4; letter-spacing: -.012em; }
+.university div p { margin-top: 6px; color: var(--ink-2); }
+.university div span::before { content: "· "; }
+.academic { margin-left: auto; gap: 10px; align-items: baseline; }
+.academic strong { font: 500 clamp(40px,4vw,72px)/1 var(--sans); letter-spacing: -.055em; color: var(--ink); }
+.academic-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; }
+.academic-lists > div { border-top: 1px solid var(--fine); padding-top: 20px; }
+.academic-lists h3 { margin-bottom: 14px; }
+.academic-lists li { justify-content: space-between; align-items: baseline; gap: 14px; padding: 5px 0; }
+.academic-lists span { flex-shrink: 0; font-size: clamp(11px,.9vw,14px); }
+@media (max-width: 900px) {
+  .academic-lists { grid-template-columns: 1fr; gap: 24px; }
 }
 @media (max-width: 640px) {
-  #education { padding-block: 28px; }
-  .edu-heading > span { font-size: 11px; }
-  .university { padding: 0; gap: 12px; }
-  .university img { width: 46px; }
-  .university h3 { font-size: 23px; }
-  .university p { font-size: 14px; margin-top: 3px; }
-  .year-nav { position: static; justify-content: space-between; margin-top: 14px; }
-  .year { gap: 26px 8px; padding-block: 18px; }
-  .year-label h4 { font-size: clamp(29px,8.8vw,44px); max-width: 6em; }
-  .grades { max-width: 40vw; }
-  .score { font-size: 11px; gap: 6px; }
-  .score strong { font-size: clamp(45px,12vw,72px); }
-  .grades > span { display: block; }
-  .record canvas { height: clamp(72px, 14svh, 112px); }
-}
-@media (max-width: 380px) {
-  .edu-heading { flex-direction: column; gap: 5px; }
-  .year-label h4 { font-size: 26px; }
-  .honors li { font-size: 15px; }
-}
-@media (max-height: 700px) and (max-width: 640px) {
-  .year { padding-block: 12px; gap: 14px 8px; }
-  .university, #education .record { margin-top: 14px; }
-  .year-nav { margin-top: 5px; }
-  .record canvas { height: 64px; }
+  .academic { flex-direction: column; align-items: end; gap: 2px; }
+  .academic strong { font-size: 32px; }
+  .university h3 { font-size: 20px; }
+  .university img { width: 36px; }
+  .university div p { font-size: 14px; }
+  .university div span { display: block; }
+  .university div span::before { content: none; }
+  .academic-lists li { font-size: 15px; }
+  .edu-heading span { font-size: 11px; }
 }

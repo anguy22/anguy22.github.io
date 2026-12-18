@@ -1,7 +1,7 @@
+import { initProjects } from "./projects.js?v=42";
 import { initSkills } from "./skills.js?v=40";
 import { initChess } from "./chess.js?v=32";
-import { initExperience } from "./experience.js?v=41";
-import { initEducation } from "./education.js?v=40";
+import { initExperience } from "./experience.js?v=42";
 import { chime } from "./sound.js?v=40";
 
 const EMAIL = "nguy1051@purdue.edu";
@@ -10,9 +10,9 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
 initExperience();
-initEducation();
 
 initSkills();
+initProjects();
 
 /* ---------- Copy email ---------- */
 // A label that changes meaning arrives through a short blur, not a snap.
@@ -38,7 +38,8 @@ $$("[data-copy-email]").forEach((btn) => {
 /* ---------- Nav ---------- */
 
 // Picking a section moves focus to its heading as well as scrolling there.
-$$('#nav-links a:not([href="#experience"])').forEach((a) => a.addEventListener("click", () => {
+$$('#nav-links a:not([href="#experience"])').forEach((a) => a.addEventListener("click", event => {
+  if (event.detail) return;
   const heading = $(`${a.getAttribute("href")} .section-title`);
   if (heading) setTimeout(() => heading.focus({ preventScroll: true }), 0);
 }));
@@ -66,14 +67,14 @@ if (!reduce && window.IntersectionObserver) {
       if (!entry.isIntersecting) continue;
       reveal.unobserve(entry.target);
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
-      const parts = $$(".section-title, .university, .contact-email, .contact-actions", entry.target);
+      const parts = $$(".section-title, .contact-email, .contact-actions", entry.target);
       parts.forEach((part, i) => part.animate([
         { opacity: 0, transform: "translateY(18px)" },
         { opacity: 1, transform: "none" }
       ], { duration: 600, delay: 65 * i, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "backwards" }));
     }
   }, { rootMargin: "0px 0px -6%" });
-  $$("main > .section").forEach(section => reveal.observe(section));
+  $$("main > .section:not(#education)").forEach(section => reveal.observe(section));
 }
 
 /* ---------- Chess (live) ---------- */

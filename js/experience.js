@@ -46,7 +46,7 @@ export function initExperience() {
     print.className = "print";
     const img = role.querySelector("img").cloneNode();
     img.alt = "";
-    img.sizes = "(max-width: 760px) 70vw, (max-width: 1644px) 15vw, 244px";
+    img.sizes = "(max-width: 760px) 70vw, (max-width: 1644px) 18vw, 281px";
     img.loading = mobile.matches && i > 1 ? "lazy" : "eager";
     print.append(img);
     link.append(name, print);
@@ -121,13 +121,14 @@ export function initExperience() {
   // so scrolling carries on from the role being read. The reader looks the same anywhere
   // along the run, so the jump is invisible.
   function go(i) {
+    if (pinned && (steering || scrollY < zoom * .925)) return open(wrap(i));
     change(i);
     if (!pinned) {
       // On short screens the footer can be a full screen below the new title.
       anchor.scrollIntoView({ behavior: motion.matches ? "smooth" : "instant" });
       return;
     }
-    if (steering || scrollY < zoom * .925 || scrollY > travel + 1) return;
+    if (scrollY > travel + 1) return;
     const top = spot(active);
     if (Math.abs(scrollY - top) > 1) scrollTo({ top, behavior: "instant" });
   }
@@ -251,10 +252,9 @@ export function initExperience() {
     const art = roles[active].querySelector(".art");
     const target = art.getBoundingClientRect();
     // Match the mobile image crop throughout the transition.
-    const focus = getComputedStyle(art.querySelector("img")).objectPosition.split(" ")[1];
     startHeight = card.print.offsetHeight;
     origin = { x: source.left - base.left, y: source.top - base.top + card.name.offsetHeight, w: source.width, radius: parseFloat(getComputedStyle(card.print).borderRadius) };
-    destination = { x: target.left - base.left, y: target.top - base.top, w: target.width, h: target.height, radius: parseFloat(getComputedStyle(art).borderRadius), focus: parseFloat(focus) / 100 };
+    destination = { x: target.left - base.left, y: target.top - base.top, w: target.width, h: target.height, radius: parseFloat(getComputedStyle(art).borderRadius) };
     flight = card.img.cloneNode();
     flight.className = "flying-print";
     flight.loading = "eager";
@@ -321,7 +321,7 @@ export function initExperience() {
       const step = Math.min(total - 1, Math.max(0, Math.floor((y - zoom) / hold)));
       const boundary = zoom + Math.max(active, step) * hold;
       if (step !== active && (Math.abs(step - active) > 1 || Math.abs(y - boundary) > 12)) {
-        change(step, y <= travel && progress > .92, step < active);
+        change(step, Math.abs(step - active) === 1 && y <= travel && progress > .92, step < active);
       }
     }
     const p = limit((progress - .035) / .89);
@@ -346,7 +346,7 @@ export function initExperience() {
       flight.hidden = !p || p >= 1;
       const scale = 1 + (destination.w / origin.w - 1) * t;
       const crop = Math.max(0, startHeight - destination.h / scale) * t;
-      const cut = crop * destination.focus;
+      const cut = crop / 2;
       const x = origin.x + (destination.x - origin.x) * t;
       const y = origin.y + (destination.y - origin.y) * t - cut * scale;
       flight.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
@@ -407,7 +407,8 @@ export function initExperience() {
     schedule();
   }
   addEventListener("wheel", interrupt, { passive: true });
-  addEventListener("touchstart", interrupt, { passive: true });
+  addEventListener("pointerdown", interrupt, { passive: true });
+  addEventListener("keydown", interrupt, true);
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", measure);
   motion.addEventListener("change", measure);
