@@ -235,10 +235,6 @@ main > section, #experience, #main { scroll-margin-top: var(--nav-h); }
 #contact .text-link { color: var(--ink); text-decoration-color: #969ba1; }
 #contact .text-link:hover { text-decoration-color: var(--ink); }
 #education, #chess { background: #fff; }
-.tank-foot { font-family: var(--font); }
-.fish-layer { visibility: hidden; }
-.tank-active .fish-layer { visibility: visible; }
-body:not(.tank-active) .tank * { animation-play-state: paused; }
 @media (max-width: 1100px) {
   .plate-name { padding-inline: 4px 6px; font-size: clamp(12px, 1.33vw, 14px); }
   .plate-name svg { width: 14px; }
@@ -289,6 +285,8 @@ body:not(.tank-active) .tank * { animation-play-state: paused; }
   .markers button { width: clamp(26px, 8.5vw, 34px); }
   .role { grid-template-columns: 100%; padding: 12px 0 16px; gap: 16px; align-self: start; }
   .art { aspect-ratio: auto; width: 100%; height: clamp(124px, 50svh - 236px, 306px); }
+  .art.fab-exterior { height: 34svh; }
+  .fab-exterior img { object-position: 50% 20%; }
   .role-text { padding-inline: 12px; }
   .role-text h2 { font-size: clamp(35px, 9.4vw, 52px); margin-block: .35em .25em; }
   .role-text h3 { font-size: 19px; }

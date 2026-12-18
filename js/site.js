@@ -1,6 +1,6 @@
-import { initTank } from "./tank.js?v=32";
+import { initSkills } from "./skills.js?v=37";
 import { initChess } from "./chess.js?v=32";
-import { initExperience } from "./experience.js?v=36";
+import { initExperience } from "./experience.js?v=37";
 import { initEducation } from "./education.js?v=36";
 import { chime } from "./sound.js?v=36";
 
@@ -12,17 +12,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 initExperience();
 initEducation();
 
-// The companion lives in Skills. Defer its canvas work until the tank is near.
-const skills = $("#skills");
-let fish;
-const tankObserver = new IntersectionObserver(async ([entry]) => {
-  document.body.classList.toggle("tank-active", entry.isIntersecting);
-  if (entry.isIntersecting && !fish) {
-    const { createFish } = await import("./fish.js?v=33");
-    fish ??= createFish({ back: $("#fish-back"), front: $("#fish-front"), reduce });
-  }
-}, { rootMargin: "80px" });
-tankObserver.observe(skills);
+initSkills();
 
 /* ---------- Copy email ---------- */
 // A label that changes meaning arrives through a short blur, not a snap.
@@ -85,15 +75,6 @@ if (!reduce && window.IntersectionObserver) {
   }, { rootMargin: "0px 0px -6%" });
   $$("main > .section").forEach(section => reveal.observe(section));
 }
-
-/* ---------- Skills tank ---------- */
-initTank({ reduce });
-skills.addEventListener("click", event => {
-  const skill = event.target.closest("[data-skill]")?.dataset.skill;
-  if (!skill) return;
-  const index = $$(".chip", skills).findIndex(button => button.dataset.skill === skill);
-  if (index >= 0) chime(index, true);
-});
 
 /* ---------- Chess (live) ---------- */
 initChess();

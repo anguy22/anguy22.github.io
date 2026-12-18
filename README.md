@@ -11,3 +11,7 @@ Edit the six `.role` articles in [index.html](index.html). The homepage takes ea
 ## Education scale
 
 Add a finished term as another `<li>` in the `.terms` list in [index.html](index.html), with the date grades posted (`data-date`) and the GPA after that term (`data-gpa`). Also update the GPA in `.academic`, which shows without JavaScript. [education.js](js/education.js) draws the four-year scale from that list. The playhead follows the scroll and stops at today's date.
+
+## Skills
+
+Each key in [index.html](index.html) selects a matching entry in [demos.js](js/demos.js) by its `data-skill` value. Edit its short explanation in `data-summary`. Examples use simulated data. [skills.js](js/skills.js) handles the buttons, number keys and arrow keys. Reduced motion displays the finished example immediately.

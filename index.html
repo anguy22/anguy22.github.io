@@ -13,18 +13,17 @@
   <meta property="og:image" content="https://anguy.app/preview.jpg?v=10">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon-clownfish.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="img/wafer/substrate-640.webp"
-    imagesrcset="img/wafer/substrate-320.webp 320w, img/wafer/substrate-640.webp 640w, img/wafer/substrate-960.webp 960w"
+  <link rel="preload" as="image" href="img/wafer/lithography-640.webp"
+    imagesrcset="img/wafer/lithography-320.webp 320w, img/wafer/lithography-640.webp 640w, img/wafer/lithography-960.webp 960w"
     imagesizes="(max-width: 760px) 70vw, (max-width: 1644px) 15vw, 244px">
   <link rel="preload" href="fonts/monaspace-argon/MonaspaceArgonVar.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/site.css?v=33">
-  <link rel="stylesheet" href="css/anatomy.css?v=36">
+  <link rel="stylesheet" href="css/site.css?v=37">
+  <link rel="stylesheet" href="css/anatomy.css?v=37">
+  <link rel="stylesheet" href="css/skills.css?v=37">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<canvas class="fish-layer fish-back" id="fish-back" aria-hidden="true"></canvas>
-<canvas class="fish-layer fish-front" id="fish-front" aria-hidden="true"></canvas>
 
 <header class="nav" id="nav">
   <div class="wrap nav-row">
@@ -91,6 +90,22 @@
             <span class="position" aria-hidden="true"></span>
           </div>
           <div class="roles" aria-live="polite">
+            <article class="role" data-label="Micron ’27">
+              <div class="art">
+                <img src="img/wafer/lithography-640.webp" width="640" height="800"
+                  srcset="img/wafer/lithography-320.webp 320w, img/wafer/lithography-640.webp 640w, img/wafer/lithography-960.webp 960w"
+                  sizes="(max-width: 760px) 90vw, (max-width: 1300px) 40vw, 520px"
+                  alt="Violet light focused onto a silicon wafer through a lithography lens." decoding="async" loading="lazy">
+              </div>
+              <div class="role-text">
+                <div class="role-meta"><span>Boise, ID</span><span>May – Aug 2027</span></div>
+                <h2 tabindex="-1">Micron Technology</h2>
+                <h3>Incoming Industrial Engineering Intern</h3>
+                <div class="role-body">
+                  <p>I’ll return to Micron in summer 2027 to work on R&amp;D budgeting.</p>
+                </div>
+              </div>
+            </article>
             <article class="role" data-label="Micron ’26">
               <div class="art">
                 <img src="img/wafer/substrate-640.webp" width="640" height="800"
@@ -138,18 +153,18 @@
               </div>
             </article>
             <article class="role" data-label="Purdue SSA">
-              <div class="art">
-                <img src="img/work/alliance-640.webp" width="640" height="800"
-                  srcset="img/work/alliance-320.webp 320w, img/work/alliance-640.webp 640w, img/work/alliance-960.webp 960w"
+              <div class="art fab-exterior">
+                <img src="img/work/fab-640.webp" width="640" height="800"
+                  srcset="img/work/fab-320.webp 320w, img/work/fab-640.webp 640w, img/work/fab-960.webp 960w"
                   sizes="(max-width: 760px) 90vw, (max-width: 1300px) 40vw, 520px"
-                  alt="A black-and-gold print of two students walking toward Purdue’s Bell Tower." decoding="async" loading="lazy">
+                  alt="A silver-clad semiconductor fab at dusk, with stainless steel pipes and amber-lit windows." decoding="async" loading="lazy">
               </div>
               <div class="role-text">
                 <div class="role-meta"><span>Purdue University</span><span>Aug 2026 – present</span></div>
                 <h2 tabindex="-1">Semiconductor Student Alliance</h2>
-                <h3>Student Chairperson</h3>
+                <h3>Student Chair</h3>
                 <div class="role-body">
-                  <p>I chair Purdue’s student group for people interested in how chips are designed and made.</p>
+                  <p>I’m one of the student chairs. We bring together Purdue students interested in chip design and manufacturing.</p>
                 </div>
               </div>
             </article>
@@ -196,22 +211,6 @@
                     <p>Built a rule-based model to score prospective players’ strengths from more than 200 recruiting emails a week for Purdue Women’s Soccer.</p>
                     <p>Led a five-person team that built an ETL pipeline to export the top 15% of recruits for coaches to review. It saved staff 20 hours a month. Purdue Data Mine approved continued integration with the soccer program.</p>
                   </div>
-                </div>
-              </div>
-            </article>
-            <article class="role" data-label="Micron ’27">
-              <div class="art">
-                <img src="img/wafer/lithography-640.webp" width="640" height="800"
-                  srcset="img/wafer/lithography-320.webp 320w, img/wafer/lithography-640.webp 640w, img/wafer/lithography-960.webp 960w"
-                  sizes="(max-width: 760px) 90vw, (max-width: 1300px) 40vw, 520px"
-                  alt="Violet light focused onto a silicon wafer through a lithography lens." decoding="async" loading="lazy">
-              </div>
-              <div class="role-text">
-                <div class="role-meta"><span>Boise, ID</span><span>May – Aug 2027</span></div>
-                <h2 tabindex="-1">Micron Technology</h2>
-                <h3>Incoming Industrial Engineering Intern</h3>
-                <div class="role-body">
-                  <p>I’ll return to Micron in summer 2027 to work on R&amp;D budgeting.</p>
                 </div>
               </div>
             </article>
@@ -268,20 +267,94 @@
   <!-- ===== Skills ===== -->
   <section class="section" id="skills" aria-labelledby="h-skills">
     <div class="wrap">
-      <div class="tool-intro">
+      <div class="skills-head">
         <h2 class="section-title" id="h-skills" tabindex="-1">Skills</h2>
-        <p class="lede">Pick an object to see a skill in action.</p>
+        <span class="key-hint">Press a key <kbd>1</kbd> – <kbd>9</kbd></span>
       </div>
-      <div class="tank" id="tank">
-        <ul class="tank-fallback">
-          <li>Python, SQL, Excel, Tableau</li>
-          <li>JMP &amp; DOE, Six Sigma, Machine learning</li>
-          <li>Semiconductor fabrication, Agentic coding</li>
-        </ul>
-      </div>
-      <div class="tank-foot">
-        <div class="demo" id="demo"><div class="demo-bar"><span class="demo-title"></span><span class="demo-meta"><span class="demo-file"></span><button class="demo-replay" type="button" data-fish-ignore hidden>Replay</button></span></div><div class="demo-body" aria-hidden="true"></div></div>
-        <ul class="skill-chips" id="skill-chips" aria-label="Skills in the tank"></ul>
+      <div class="console">
+        <div class="scope" id="demo">
+          <div class="scope-top">
+            <span class="scope-index"></span>
+            <span>Sample data</span>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            <h3 class="demo-title"></h3>
+            <p class="demo-summary"></p>
+          </div>
+          <div class="demo-body" aria-hidden="true"></div>
+          <div class="scope-foot">
+            <span class="demo-file"></span>
+            <button type="button" class="demo-replay" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
+              Replay
+            </button>
+          </div>
+        </div>
+        <div class="keypad" role="group" aria-label="Skill demonstrations">
+          <button type="button" data-skill="python" data-summary="Plot a damped wave with NumPy." aria-controls="demo" aria-pressed="true" aria-keyshortcuts="1">
+            <span class="keycap">
+              <span class="key-num" aria-hidden="true">1</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 11h11m-8 2h11M8 11V6c0-3 2-4 5-4s5 1 5 4v5M16 13v5c0 3-2 4-5 4s-5-1-5-4v-5M7 7H5c-4 0-4 10 0 10h1m11 0h2c4 0 4-10 0-10h-1"/><path d="M11 5.6h.2M13 18.4h.2" stroke-width="2"/></svg>
+              <span class="key-name">Python</span>
+            </span>
+          </button>
+          <button type="button" data-skill="sql" data-summary="Join three tables to total sales by customer." aria-controls="demo" aria-pressed="false" aria-keyshortcuts="2">
+            <span class="keycap">
+              <span class="key-num" aria-hidden="true">2</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg>
+              <span class="key-name">SQL</span>
+            </span>
+          </button>
+          <button type="button" data-skill="tableau" data-summary="Filter six months of orders by region." aria-controls="demo" aria-pressed="false" aria-keyshortcuts="3">
+            <span class="keycap">
+              <span class="key-num" aria-hidden="true">3</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 1v6M9 4h6M12 17v6M9 20h6M1 12h6M4 9v6M17 12h6M20 9v6M12 8v8M8 12h8M5 6h3M6.5 4.5v3M16 6h3m-1.5-1.5v3M5 18h3M6.5 16.5v3M16 18h3m-1.5-1.5v3"/></svg>
+              <span class="key-name">Tableau</span>
+            </span>
+          </button>
+          <button type="button" data-skill="excel" data-summary="Calculate net present value over five years." aria-controls="demo" aria-pressed="false" aria-keyshortcuts="4">
+            <span class="keycap">
+              <span class="key-num" aria-hidden="true">4</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M3 15h18M10 3v18"/></svg>
+              <span class="key-name">Excel</span>
+            </span>
+          </button>
+          <button type="button" data-skill="doe" data-summary="Test three factors at two levels each." aria-controls="demo" aria-pressed="false" aria-keyshortcuts="5">
+            <span class="keycap">
+              <span class="key-num" aria-hidden="true">5</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10m0-20v5M3 17l4-2m14 2-4-2"/></svg>
+              <span class="key-name">JMP & DOE</span>
+            </span>
+          </button>
+          <button type="button" data-skill="sixsigma" data-summary="Spot a measurement outside the control limits." aria-controls="demo" aria-pressed="false" aria-keyshortcuts="6">
+            <span class="keycap">
+              <span class="key-num" aria-hidden="true">6</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 5h20M2 19h20M2 14l3-4 3 2 4-10 4 14 3-6 3 3"/></svg>
+              <span class="key-name">Six Sigma</span>
+            </span>
+          </button>
+          <button type="button" data-skill="ml" data-summary="Fit a logistic regression model to separate two groups." aria-controls="demo" aria-pressed="false" aria-keyshortcuts="7">
+            <span class="keycap">
+              <span class="key-num" aria-hidden="true">7</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20 20 4M5 4v5m-2.5-2.5h5M11 2v4M9 4h4M19 11v5m-2.5-2.5h5"/><circle cx="12.5" cy="19" r="2.5"/></svg>
+              <span class="key-name">Machine learning</span>
+            </span>
+          </button>
+          <button type="button" data-skill="fab" data-summary="Count the dies that pass inspection." aria-controls="demo" aria-pressed="false" aria-keyshortcuts="8">
+            <span class="keycap">
+              <span class="key-num" aria-hidden="true">8</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 3.5v17M12 2v20m5-18.5v17M3.5 7h17M2 12h20M3.5 17h17"/></svg>
+              <span class="key-name">Semiconductor fab</span>
+            </span>
+          </button>
+          <button type="button" data-skill="agentic" data-summary="Add keyboard controls and check that each key selects the right demo." aria-controls="demo" aria-pressed="false" aria-keyshortcuts="9">
+            <span class="keycap">
+              <span class="key-num" aria-hidden="true">9</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m6 0h5"/></svg>
+              <span class="key-name">Agentic coding</span>
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -327,26 +400,6 @@
   </div>
 </footer>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="m-chrome" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#cfd5d2"/><stop offset=".5" stop-color="#7c8481"/><stop offset=".6" stop-color="#eef1ef"/><stop offset="1" stop-color="#8d9491"/>
-    </linearGradient>
-    <linearGradient id="m-chrome-h" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#8d9491"/><stop offset=".3" stop-color="#f4f6f5"/><stop offset=".48" stop-color="#7c8481"/><stop offset=".7" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa19e"/>
-    </linearGradient>
-    <linearGradient id="m-gloss" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#454b48"/><stop offset=".22" stop-color="#1a1e1c"/><stop offset=".55" stop-color="#060707"/><stop offset="1" stop-color="#202523"/>
-    </linearGradient>
-    <radialGradient id="m-ball" cx=".36" cy=".3" r=".75">
-      <stop offset="0" stop-color="#5b625f"/><stop offset=".18" stop-color="#202523"/><stop offset=".7" stop-color="#050606"/><stop offset="1" stop-color="#151817"/>
-    </radialGradient>
-    <radialGradient id="m-chrome-ball" cx=".35" cy=".3" r=".8">
-      <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#d7dcda"/><stop offset=".72" stop-color="#6c7471"/><stop offset="1" stop-color="#1d2120"/>
-    </radialGradient>
-  </defs>
-</svg>
-
-<script type="module" src="js/site.js?v=36"></script>
+<script type="module" src="js/site.js?v=37"></script>
 </body>
 </html>

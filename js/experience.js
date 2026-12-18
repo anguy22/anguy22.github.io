@@ -245,10 +245,13 @@ export function initExperience() {
     const card = cards[active];
     const base = grid.getBoundingClientRect();
     const source = card.li.getBoundingClientRect();
-    const target = roles[active].querySelector(".art").getBoundingClientRect();
+    const art = roles[active].querySelector(".art");
+    const target = art.getBoundingClientRect();
+    // Match the mobile image crop throughout the transition.
+    const focus = getComputedStyle(art.querySelector("img")).objectPosition.split(" ")[1];
     startHeight = card.print.offsetHeight;
     origin = { x: source.left - base.left, y: source.top - base.top + card.name.offsetHeight, w: source.width };
-    destination = { x: target.left - base.left, y: target.top - base.top, w: target.width, h: target.height };
+    destination = { x: target.left - base.left, y: target.top - base.top, w: target.width, h: target.height, focus: parseFloat(focus) / 100 };
     flight = card.img.cloneNode();
     flight.className = "flying-print";
     flight.loading = "eager";
@@ -327,11 +330,12 @@ export function initExperience() {
     if (flight) {
       flight.hidden = !p || p >= 1;
       const scale = 1 + (destination.w / origin.w - 1) * t;
-      const cut = Math.max(0, (startHeight - destination.h / scale) / 2) * t;
+      const crop = Math.max(0, startHeight - destination.h / scale) * t;
+      const cut = crop * destination.focus;
       const x = origin.x + (destination.x - origin.x) * t;
       const y = origin.y + (destination.y - origin.y) * t - cut * scale;
       flight.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
-      flight.style.clipPath = `inset(${cut}px 0)`;
+      flight.style.clipPath = `inset(${cut}px 0 ${crop - cut}px)`;
     }
     for (const role of roles) role.querySelector(".art").style.opacity = pinned && p < 1 ? 0 : 1;
     nav.style.setProperty("--spin", (t * 135) + "deg");

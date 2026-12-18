@@ -4,7 +4,7 @@
 // the finished state at once. Demo data is illustrative and is generated, never
 // presented as Andrew's results.
 
-const ACCENT = "#3b9ae1", WARM = "#e0735a", INK = "#1d2a35", MUTED = "#8a96a0";
+const ACCENT = "#e6e9ed", WARM = "#ffab56", INK = "#f7f7f7", MUTED = "#a8adb2";
 const STOP = Symbol("stop");
 const ease = (k) => 1 - Math.pow(1 - k, 3);
 const el = (tag, cls, html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
@@ -38,22 +38,38 @@ function runner(reduce) {
 /* ---------------- the demos ---------------- */
 
 const DEMOS = {
-  python: { file: "walk.py", async run(host, r, n) {
-    const code = el("pre", "demo-code"), out = el("div", "demo-out");
-    host.append(code, out);
-    const lines = ["import numpy as np", "import matplotlib.pyplot as plt", "", "walk = np.cumsum(np.random.randn(90))", "plt.plot(walk)"];
-    for (const line of lines) { const ln = el("span", "ln"); code.append(ln, "\n"); await r.type(ln, line); await r.wait(120); }
-    const run = el("span", "ln prompt"); code.append(run); await r.wait(300); await r.type(run, "$ python walk.py", 28);
-    await r.wait(350);
-    const rnd = seeded(7 + n * 31), pts = []; let v = 0;
-    for (let i = 0; i < 90; i++) { v += gauss(rnd); pts.push(v); }
-    const lo = Math.min(...pts), hi = Math.max(...pts);
-    const svg = svgEl("0 0 520 120"); out.append(svg);
-    svg.innerHTML = `<line x1="0" y1="${(110 - ((0 - lo) / (hi - lo || 1)) * 100).toFixed(1)}" x2="520" y2="${(110 - ((0 - lo) / (hi - lo || 1)) * 100).toFixed(1)}" stroke="${MUTED}" stroke-opacity=".35"/><path fill="none" stroke="${ACCENT}" stroke-width="2" stroke-linejoin="round"/>`;
-    const path = svg.querySelector("path");
-    await r.tween(1600, (k) => {
-      const m = Math.max(2, Math.round(k * pts.length));
-      path.setAttribute("d", pts.slice(0, m).map((p, i) => `${i ? "L" : "M"}${(i / 89 * 520).toFixed(1)} ${(110 - ((p - lo) / (hi - lo || 1)) * 100).toFixed(1)}`).join(""));
+  python: { file: "np.sin(r-t) * np.exp(-r/6)", async run(host, r) {
+    // Orthographic projection. Paint the far rows first, hiding lines
+    // behind each crest with the dark face of the next strip.
+    const surface = el("canvas", "wave");
+    const small = host.clientWidth < 420;
+    const density = small ? 1 : 2;
+    surface.width = 675 * density;
+    surface.height = 250 * density;
+    host.append(surface);
+    const ctx = surface.getContext("2d");
+    ctx.scale(density, density);
+    const middle = small ? 16 : 31;
+    const rows = Array.from({length: 2 * middle + 1}, (_, j) =>
+      Array.from({length: 157}, (_, i) => {
+        const x = (i - 78) / 78, y = (j - middle) / middle;
+        const radius = Math.hypot(x * 13, y * 8);
+        return { x: 337 + x * 263 - y * 59, y: 131 + y * 94, radius, amplitude: 87 * Math.exp(-radius / 6) };
+      }));
+    await r.tween(3800, k => {
+      ctx.clearRect(0, 0, 675, 250);
+      for (const [j, row] of rows.entries()) {
+        const line = new Path2D();
+        for (const p of row) line.lineTo(p.x, p.y - p.amplitude * Math.sin(p.radius - k * 12 + 1.3));
+        const face = new Path2D(line);
+        face.lineTo(row.at(-1).x, 252);
+        face.lineTo(row[0].x, 252);
+        ctx.fillStyle = "#121416";
+        ctx.fill(face);
+        ctx.strokeStyle = j === middle ? WARM : "rgba(245,248,255," + (.43 + .27 * j / middle) + ")";
+        ctx.lineWidth = (j === middle ? 1.55 : .78) * (small ? 1.9 : 1);
+        ctx.stroke(line);
+      }
     });
   } },
 
@@ -62,13 +78,13 @@ const DEMOS = {
     const svg = svgEl("0 0 520 190"); host.append(svg);
     const silos = [["orders", 30], ["customers", 82], ["regions", 134]];
     svg.innerHTML = silos.map(([name, y]) => `<g transform="translate(14 ${y})">
-        <path d="M0 6 V34 A34 8 0 0 0 68 34 V6" fill="#dcebf8" stroke="${ACCENT}" stroke-opacity=".6"/>
-        <ellipse cx="34" cy="6" rx="34" ry="8" fill="#c3ddf2" stroke="${ACCENT}" stroke-opacity=".6"/>
+        <path d="M0 6 V34 A34 8 0 0 0 68 34 V6" fill="#343739" stroke="${ACCENT}" stroke-opacity=".6"/>
+        <ellipse cx="34" cy="6" rx="34" ry="8" fill="#626365" stroke="${ACCENT}" stroke-opacity=".6"/>
         <text x="34" y="30" text-anchor="middle" class="t">${name}</text></g>`).join("")
-      + `<g class="tbl" transform="translate(250 22)"><rect width="262" height="160" rx="8" fill="#ffffff" stroke="${MUTED}" stroke-opacity=".3"/>
+      + `<g class="tbl" transform="translate(250 22)"><rect width="262" height="160" rx="8" fill="#121416" stroke="${MUTED}" stroke-opacity=".3"/>
         <text x="14" y="22" class="th">customer</text><text x="110" y="22" class="th">region</text><text x="200" y="22" class="th">total</text>
         <line x1="10" x2="252" y1="30" y2="30" stroke="${MUTED}" stroke-opacity=".3"/></g><g class="fly"></g>`;
-    await r.type(code, "SELECT c.name, r.region, SUM(o.amount) AS total FROM orders o JOIN customers c USING (customer_id) JOIN regions r USING (region_id) GROUP BY 1, 2;", 52);
+    await r.type(code, "SELECT name, region, SUM(amount)\nFROM orders JOIN customers USING (customer_id)\nJOIN regions USING (region_id) GROUP BY 1, 2;", 90);
     await r.wait(250);
     const rnd = seeded(11 + n * 7), tbl = svg.querySelector(".tbl"), fly = svg.querySelector(".fly");
     const names = ["cust_0142", "cust_0388", "cust_0517", "cust_0623", "cust_0790", "cust_0912"], sites = ["North", "South", "West"];
@@ -84,11 +100,11 @@ const DEMOS = {
     }
   } },
 
-  tableau: { file: "dashboard", async run(host, r, n) {
+  tableau: { file: "Orders by month", async run(host, r, n) {
     const chips = el("div", "demo-chips", `<span class="on">All regions</span><span>West</span>`); host.append(chips);
     const svg = svgEl("0 0 520 170"); host.append(svg);
     const cats = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
-    const A = [62, 88, 40, 71, 33, 52], B = [30, 64, 58, 44, 22, 70];
+    const A = [62, 88, 40, 71, 33, 52], B = [30, 64, 28, 44, 22, 35];
     svg.innerHTML = cats.map((c, i) => `<g transform="translate(${20 + i * 84} 0)"><rect class="bar" x="14" width="44" rx="4" fill="${ACCENT}" y="140" height="0"/><text x="36" y="160" text-anchor="middle" class="t">${c}</text><text class="v t" x="36" text-anchor="middle" y="134"></text></g>`).join("") + `<line x1="10" x2="510" y1="140" y2="140" stroke="${MUTED}" stroke-opacity=".35"/>`;
     const bars = [...svg.querySelectorAll(".bar")], vals = [...svg.querySelectorAll(".v")];
     const set = (from, to, k) => bars.forEach((b, i) => { const v = from[i] + (to[i] - from[i]) * k, h = v * 1.4; b.setAttribute("y", (140 - h).toFixed(1)); b.setAttribute("height", h.toFixed(1)); vals[i].setAttribute("y", (134 - h).toFixed(1)); vals[i].textContent = Math.round(v); });
@@ -123,11 +139,10 @@ const DEMOS = {
     const svg = svgEl("0 0 200 180"); const tbl = el("table", "demo-runs");
     tbl.innerHTML = `<tr><th>Run</th><th>A</th><th>B</th><th>C</th><th>Y</th></tr>`;
     wrap.append(svg, tbl);
-    const e = 80, o = 36, P = [[40, 140], [120, 140], [120, 60], [40, 60]], Q = P.map(([x, y]) => [x + o, y - o]);
+    const o = 36, P = [[40, 140], [120, 140], [120, 60], [40, 60]], Q = P.map(([x, y]) => [x + o, y - o]);
     const corner = (a, b, c) => { const base = c ? Q : P; return base[[0, 1, 2, 3][(a ? 1 : 0) + (b ? (a ? 1 : 3) : 0)]]; };
     const edges = [[0, 1], [1, 2], [2, 3], [3, 0]].flatMap(([i, j]) => [[P[i], P[j]], [Q[i], Q[j]]]).concat(P.map((p, i) => [p, Q[i]]));
     svg.innerHTML = edges.map(([a, b]) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${MUTED}" stroke-opacity=".6" stroke-width="2"/>`).join("") + `<g class="pts"></g>`;
-    void e;
     const rnd = seeded(5 + n * 13), pts = svg.querySelector(".pts");
     const runs = [];
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let c = 0; c < 2; c++) runs.push([a, b, c]);
@@ -135,13 +150,13 @@ const DEMOS = {
     for (let i = 0; i < runs.length; i++) {
       const [a, b, c] = runs[i], [x, y] = corner(a, b, c);
       const y0 = 50 + 8 * a + 5 * b - 3 * c + 4 * a * b + gauss(rnd) * 1.5;
-      pts.insertAdjacentHTML("beforeend", `<circle cx="${x}" cy="${y}" r="8" fill="${ACCENT}" stroke="#ffffff" stroke-width="2"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" class="t dark">${i + 1}</text>`);
+      pts.insertAdjacentHTML("beforeend", `<circle cx="${x}" cy="${y}" r="8" fill="${ACCENT}" stroke="#121416" stroke-width="2"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" class="t dark">${i + 1}</text>`);
       tbl.insertAdjacentHTML("beforeend", `<tr><td>${i + 1}</td><td>${a ? "+" : "−"}</td><td>${b ? "+" : "−"}</td><td>${c ? "+" : "−"}</td><td>${y0.toFixed(1)}</td></tr>`);
       await r.wait(420);
     }
   } },
 
-  sixsigma: { file: "spc_chart", async run(host, r, n) {
+  sixsigma: { file: "Control chart", async run(host, r, n) {
     const svg = svgEl("0 0 520 190"); host.append(svg);
     const Y = (v) => 95 - v * 24; // mean 0, sigma 1; limits at ±3
     svg.innerHTML = `<line x1="40" x2="510" y1="${Y(3)}" y2="${Y(3)}" stroke="${WARM}" stroke-opacity=".8"/><line x1="40" x2="510" y1="${Y(0)}" y2="${Y(0)}" stroke="${ACCENT}" stroke-opacity=".8"/><line x1="40" x2="510" y1="${Y(-3)}" y2="${Y(-3)}" stroke="${WARM}" stroke-opacity=".8"/>
@@ -156,7 +171,7 @@ const DEMOS = {
       const x = 48 + i * 19.6, y = Y(vals[i]), bad = i === out;
       d += `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; ln.setAttribute("d", d);
       pts.insertAdjacentHTML("beforeend", `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${bad ? 5 : 3.5}" fill="${bad ? WARM : ACCENT}"/>`);
-      if (bad) { const f = svg.querySelector(".flag"); f.setAttribute("x", (x + 8).toFixed(1)); f.setAttribute("y", (y - 6).toFixed(1)); f.textContent = "out of control"; }
+      if (bad) { const f = svg.querySelector(".flag"); f.setAttribute("text-anchor", "end"); f.setAttribute("x", (x - 10).toFixed(1)); f.setAttribute("y", (y - 6).toFixed(1)); f.textContent = "out of control"; }
       await r.wait(bad ? 700 : 160);
     }
   } },
@@ -186,11 +201,11 @@ const DEMOS = {
     }
   } },
 
-  fab: { file: "wafer_scan", async run(host, r, n) {
+  fab: { file: "Wafer yield", async run(host, r, n) {
     const svg = svgEl("0 0 520 190"); host.append(svg);
     const cx = 130, cy = 95, R = 82, s = 13, dies = [];
     for (let y = -R; y < R; y += s) for (let x = -R; x < R; x += s) if (Math.hypot(x + s / 2, y + s / 2) < R - 6) dies.push([x, y]);
-    svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#eef3f7" stroke="${MUTED}" stroke-opacity=".5"/><g class="d"></g><line class="scan" x1="0" x2="0" y1="${cy - R}" y2="${cy + R}" stroke="${ACCENT}" stroke-width="2" opacity=".85"/>
+    svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#282a2d" stroke="${MUTED}" stroke-opacity=".5"/><g class="d"></g><line class="scan" x1="0" x2="0" y1="${cy - R}" y2="${cy + R}" stroke="${ACCENT}" stroke-width="2" opacity=".85"/>
       <text x="300" y="70" class="t">yield</text><text class="y big" x="300" y="112"></text><text class="c t" x="300" y="138"></text>`;
     const g = svg.querySelector(".d"), scan = svg.querySelector(".scan"), yt = svg.querySelector(".y"), ct = svg.querySelector(".c");
     const rnd = seeded(23 + n * 29); let pass = 0, done = 0;
@@ -208,37 +223,43 @@ const DEMOS = {
     scan.setAttribute("opacity", "0");
   } },
 
-  agentic: { file: "claude code", async run(host, r) {
-    const term = el("pre", "demo-code term"); host.append(term);
-    const line = async (text, cls = "", cps = 60, pause = 260) => { const s = el("span", "ln " + cls); term.append(s, "\n"); await r.type(s, text, cps); await r.wait(pause); };
-    await line("> make the goldfish swim to whatever gets clicked", "prompt", 30, 500);
-    await line("● Reading js/fish.js", "step");
-    await line("● Adding a seek-and-look mode to the steering loop", "step");
-    await line("● Choosing a spot beside each target so it never covers it", "step");
-    await line("● Checking it at 390px and 1440px … done", "step ok", 60, 400);
-    await line("The fish now swims over and looks at what you click.", "", 50);
+  agentic: { file: "skills.js", async run(host, r) {
+    const term = el("pre", "demo-code term");
+    host.append(term);
+    for (const [cls, line] of [
+      ["prompt", "> Map keys 1–9 to the skill demos."],
+      ["step", "  Read the keypad layout"],
+      ["step", "  Add a keydown listener"],
+      ["step", "  Ignore modifier keys and repeats"],
+      ["", "  Test keys 1 → 9"],
+      ["ok", "  9 / 9 matched"]
+    ]) {
+      const node = el("span", cls);
+      term.append(node, "\n");
+      await r.type(node, line, 55);
+      await r.wait(155);
+    }
   } },
 };
 
 /* ---------------- player ---------------- */
 
-export function createDemoPlayer(panel, { reduce }) {
+export function createDemoPlayer(panel, motion) {
   const body = panel.querySelector(".demo-body"), title = panel.querySelector(".demo-title"), file = panel.querySelector(".demo-file");
   const replay = panel.querySelector(".demo-replay");
-  let current = null, id = null, visible = true, done = false, runs = 0;
+  let current = null, id = null, visible = false, done = false, runs = 0;
 
   // One play, then it holds on the result; Replay runs it again.
   async function once(key, r) {
-    done = false; if (replay) replay.hidden = true;
+    done = false; replay.hidden = motion.matches;
     try {
       body.innerHTML = "";
       await DEMOS[key].run(body, r, runs++);
-      done = true;
-      if (replay && !reduce) replay.hidden = false;
+      if (r.alive) done = true;
     } catch (e) { if (e !== STOP) throw e; }
   }
 
-  function start() { if (current) current.stop(); current = runner(reduce); once(id, current); }
+  function start() { if (current) current.stop(); current = runner(motion.matches); once(id, current); }
 
   function play(key, name) {
     const changed = key !== id;
@@ -247,24 +268,28 @@ export function createDemoPlayer(panel, { reduce }) {
     if (changed) {
       title.textContent = name; file.textContent = DEMOS[key]?.file || "";
       // the new title arrives through a short blur rather than snapping
-      if (!reduce) title.animate([{ opacity: 0, filter: "blur(4px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 200, easing: "ease-out" });
+      if (!motion.matches) title.animate([{ opacity: 0, filter: "blur(4px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 200, easing: "ease-out" });
     }
     body.dataset.demo = key;
     if (!DEMOS[key]) { body.innerHTML = ""; return; }
-    if (visible || reduce) start();
+    if (visible || motion.matches) start();
     else { body.innerHTML = ""; if (replay) replay.hidden = true; } // starts when the panel scrolls into view
   }
 
-  replay?.addEventListener("click", () => { if (id) start(); });
+  replay.addEventListener("click", start);
+  motion.addEventListener("change", () => {
+    replay.hidden = motion.matches;
+    if (visible) start();
+  });
 
   // Pause while off screen. An unfinished demo starts over when it returns;
   // a finished one keeps holding its result.
   new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
+    visible = e.isIntersecting && e.intersectionRatio >= .2;
     if (!id) return;
     if (!visible && current && !done) { current.stop(); current = null; }
     else if (visible && !current && !done) start();
-  }, { threshold: 0.35 }).observe(panel);
+  }, { threshold: .2 }).observe(panel);
 
   return { play };
 }
