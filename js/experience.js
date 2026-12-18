@@ -17,12 +17,15 @@ export function initExperience() {
   const [previous, next] = root.querySelectorAll(".detail-foot > button");
   const scale = find(".scale");
   const nav = document.getElementById("nav");
+  const anchor = find("#experience");
   const ruler = Array.from({ length: 101 }, () => scale.appendChild(document.createElement("i")));
   const label = i => roles[i].dataset.label;
   const wrap = i => (i + total) % total;
-  let active = 0, visible = 0, pinned = false, progress = 0, travel = 1;
+  // travel is the whole pinned run: the zoom, then one equal stretch (hold) per role.
+  let active = 0, visible = 0, pinned = false, progress = 0, travel = 1, zoom = 1, hold = 1;
   let flight, origin, destination, startHeight;
-  let tick = 0, focusAfter = null;
+  let tick = 0, focusAfter = null, steering = null;
+  root.style.setProperty("--roles", total);
   let settleTimer, previousY = scrollY, movingDown = true;
 
   function animate(el, frames, duration, delay = 0) {
@@ -76,7 +79,7 @@ export function initExperience() {
     const marker = document.createElement("button");
     marker.type = "button";
     marker.setAttribute("aria-label", label(i));
-    marker.addEventListener("click", () => change(i));
+    marker.addEventListener("click", () => go(i));
     markers.append(marker);
     return { li, link, name, print, img, handles, marker };
   });
@@ -86,7 +89,7 @@ export function initExperience() {
     count.textContent = mobile.matches ? `( ${pad(visible + 1)} / ${pad(total)} )` : `( 01 – ${pad(total)} )`;
   }
 
-  function change(i, play = true) {
+  function change(i, play = true, back) {
     const old = active;
     active = wrap(i);
     roles.forEach((role, n) => {
@@ -101,7 +104,7 @@ export function initExperience() {
     if (old === active || !play) return;
     if (mobile.matches) browse(active, true);
     chime(active);
-    const reverse = active === wrap(old - 1);
+    const reverse = back ?? active === wrap(old - 1);
     animate(find(".current .art"), [
       { clipPath: reverse ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" },
       { clipPath: "inset(0 0 0 0)" }
@@ -113,8 +116,17 @@ export function initExperience() {
     prepareFlight();
   }
   change(0, false);
-  previous.onclick = () => change(active - 1);
-  next.onclick = () => change(active + 1);
+  // Buttons, markers, keys and swipes also move the page to that role's stretch of the run,
+  // so scrolling carries on from the role being read. The reader looks the same anywhere
+  // along the run, so the jump is invisible.
+  function go(i) {
+    change(i);
+    if (!pinned || steering || scrollY < zoom * .925 || scrollY > travel + 1) return;
+    const top = spot(active);
+    if (Math.abs(scrollY - top) > 1) scrollTo({ top, behavior: "instant" });
+  }
+  previous.onclick = () => go(active - 1);
+  next.onclick = () => go(active + 1);
   document.addEventListener("keydown", e => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (!details.contains(e.target)) {
@@ -126,7 +138,7 @@ export function initExperience() {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     if (e.target.closest(".topic-list")) return;
     e.preventDefault();
-    change(active + (e.key === "ArrowLeft" ? -1 : 1));
+    go(active + (e.key === "ArrowLeft" ? -1 : 1));
     cards[active].marker.focus({ preventScroll: true });
   });
   let touch;
@@ -134,7 +146,7 @@ export function initExperience() {
   details.addEventListener("touchend", e => {
     if (!touch || e.target.closest("button,a")) return;
     const end = e.changedTouches[0], dx = end.clientX - touch.clientX;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > 1.7 * Math.abs(end.clientY - touch.clientY)) change(active - Math.sign(dx));
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 1.7 * Math.abs(end.clientY - touch.clientY)) go(active - Math.sign(dx));
     touch = null;
   }, { passive: true });
 
@@ -228,24 +240,48 @@ export function initExperience() {
     root.classList.toggle("pinned", pinned);
     root.style.setProperty("--lead", landing.offsetHeight + "px");
     travel = root.offsetHeight - stage.offsetHeight;
+    // The zoom ends where #experience begins. The rest of the run is split evenly between the roles.
+    zoom = pinned ? anchor.offsetTop : 1;
+    hold = pinned ? (travel - zoom) / total : 1;
     updateCount();
     prepareFlight();
     paint();
   }
 
   const limit = x => Math.max(0, Math.min(1, x));
+  // The scroll position that shows role i: the middle of its stretch, so a nudge either way stays put.
+  const spot = i => zoom + (i + .5) * hold;
+  // Finish a trip started by open() or close(). After the zoom, skip straight to the chosen role.
+  function arrive() {
+    if (!steering || Math.abs(scrollY - steering.via) > 2) return false;
+    const { top } = steering;
+    steering = null;
+    if (Math.abs(scrollY - top) > 1) scrollTo({ top, behavior: "instant" });
+    return true;
+  }
   function paint() {
     tick = 0;
+    arrive();
     const old = progress;
-    progress = pinned ? limit(scrollY / travel) : 0;
+    progress = pinned ? limit(scrollY / zoom) : 0;
     // At rest the controls have their natural document positions. That keeps
     // browser focus scrolling from pulling a sticky control back into the intro.
     root.classList.toggle("moving", pinned && scrollY > 0 && scrollY < travel - 1);
     root.classList.toggle("arrived", pinned && scrollY >= travel - 1);
     if (progress > 0 && old === 0) {
       cards.forEach(card => card.li.classList.remove("lit"));
-      if (mobile.matches && visible !== active) change(visible, false);
+      // A plain scroll always starts the run at the first role and works left to right.
+      if (!steering) {
+        if (active) change(0, false);
+        if (mobile.matches && visible) browse(0, true);
+      }
       prepareFlight();
+    }
+    // Past the zoom, each stretch of the run belongs to the next role, with the same
+    // transition as the arrows.
+    if (pinned && !steering && scrollY >= zoom) {
+      const step = Math.min(total - 1, Math.floor((scrollY - zoom) / hold));
+      if (step !== active) change(step, true, step < active);
     }
     const p = limit((progress - .035) / .89);
     const t = p * p * (3 - 2 * p);
@@ -285,12 +321,21 @@ export function initExperience() {
   }
   function open(i) {
     if (mobile.matches) browse(i, true);
-    change(i, false);
+    const reading = pinned && scrollY >= zoom * .925 && scrollY <= travel + 1;
+    change(i, reading);
     if (!i) topic(0, false);
-    chime(i);
+    if (!reading) chime(i);
     focusAfter = "detail";
     if (location.hash !== "#experience") history.pushState(null, "", "#experience");
-    find("#experience").scrollIntoView({ behavior: motion.matches ? "smooth" : "instant" });
+    if (!pinned) {
+      anchor.scrollIntoView({ behavior: motion.matches ? "smooth" : "instant" });
+      return schedule();
+    }
+    // From the index, zoom at the usual pace, then skip ahead to the role's own stretch.
+    const top = spot(active), via = scrollY < zoom * .925 ? zoom : top;
+    steering = Math.abs(scrollY - via) > 2 ? { via, top } : null;
+    if (steering) scrollTo({ top: via, behavior: "smooth" });
+    else if (Math.abs(scrollY - top) > 1) scrollTo({ top, behavior: "instant" });
     schedule();
   }
   function close() {
@@ -298,6 +343,12 @@ export function initExperience() {
     if (mobile.matches) browse(active, true);
     focusAfter = "index";
     if (location.hash !== "#top") history.pushState(null, "", "#top");
+    if (pinned) {
+      // Keep the open role while scrolling back so it returns to its own print, and start
+      // the zoom from its usual place.
+      steering = { via: 0, top: 0 };
+      if (scrollY > zoom && scrollY <= travel + 1) scrollTo({ top: zoom, behavior: "instant" });
+    }
     scrollTo({ top: 0, behavior: motion.matches ? "smooth" : "instant" });
     schedule();
   }
@@ -309,8 +360,10 @@ export function initExperience() {
   function settle() {
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
-      if (!pinned || scrollY <= .035 * travel || scrollY >= .93 * travel) return;
-      scrollTo({ top: movingDown ? travel : 0, behavior: "smooth" });
+      // If the visitor took over mid-trip, the scroll position decides again.
+      if (steering && !arrive()) { steering = null; schedule(); }
+      if (!pinned || scrollY <= .035 * zoom || scrollY >= .93 * zoom) return;
+      scrollTo({ top: movingDown ? zoom : 0, behavior: "smooth" });
     }, 120);
   }
   addEventListener("scroll", () => {

@@ -1,6 +1,6 @@
 import { initTank } from "./tank.js?v=32";
 import { initChess } from "./chess.js?v=32";
-import { initExperience } from "./experience.js?v=33";
+import { initExperience } from "./experience.js?v=34";
 import { chime } from "./sound.js?v=33";
 
 const EMAIL = "nguy1051@purdue.edu";

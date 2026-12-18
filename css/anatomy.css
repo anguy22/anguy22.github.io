@@ -121,11 +121,13 @@ main > section, #experience, #main { scroll-margin-top: var(--nav-h); }
 .scale i:nth-child(20n+1) { height: 20px; opacity: 1; }
 .stepper { display: none; }
 .experience-anchor { position: absolute; bottom: 0; left: 0; height: calc(100% - var(--lead, 0px)); width: 1px; pointer-events: none; }
-.folio.pinned::after { content: ""; display: block; height: 80svh; }
+/* The pinned run: the zoom into the reader, then one stretch of scroll per role (--roles is set by the script). */
+.folio { --zoom: 80svh; --hold: 50svh; --run: calc(var(--zoom) + var(--roles, 1) * var(--hold)); }
+.folio.pinned::after { content: ""; display: block; height: var(--run); }
 .pinned { overflow-anchor: none; }
 .pinned.moving .stage { position: sticky; top: var(--nav-h); }
-.pinned.arrived .stage { position: relative; top: 80svh; }
-.pinned .experience-anchor { height: calc(100% - 80svh); }
+.pinned.arrived .stage { position: relative; top: var(--run); }
+.pinned .experience-anchor { height: calc(100% - var(--zoom)); }
 .pinned .landing, .pinned .details { grid-area: 1 / 1; }
 .flying-print { position: absolute; inset: 0 auto auto 0; pointer-events: none; transform-origin: top left; z-index: 4; max-width: none; }
 .flying-print[hidden] { display: none; }
