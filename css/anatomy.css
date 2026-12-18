@@ -125,8 +125,7 @@ main > section, #experience, #main { scroll-margin-top: var(--nav-h); }
 .folio { --zoom: 80svh; --hold: 50svh; --run: calc(var(--zoom) + var(--roles, 1) * var(--hold)); }
 .folio.pinned::after { content: ""; display: block; height: var(--run); }
 .pinned { overflow-anchor: none; }
-.pinned.moving .stage { position: sticky; top: var(--nav-h); }
-.pinned.arrived .stage { position: relative; top: var(--run); }
+.pinned .stage { position: sticky; top: var(--nav-h); }
 .pinned .experience-anchor { height: calc(100% - var(--zoom)); }
 .pinned .landing, .pinned .details { grid-area: 1 / 1; }
 .flying-print { position: absolute; inset: 0 auto auto 0; pointer-events: none; transform-origin: top left; z-index: 4; max-width: none; }
@@ -152,7 +151,9 @@ main > section, #experience, #main { scroll-margin-top: var(--nav-h); }
 }
 .enhanced .role { grid-area: 1 / 1; visibility: hidden; }
 .enhanced .role.current { visibility: visible; }
-.js .role:not(.current) .art img { display: none; }
+.role.leaving .art { visibility: visible; pointer-events: none; }
+.role.current .art { z-index: 1; }
+.folio.zooming .role .art { opacity: 0; }
 .art { aspect-ratio: 4/5; width: min(100%, 48svh); margin-inline: auto; }
 .role-text { width: 100%; min-width: 0; }
 .role-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 clamp(12px, .98vw, 16px)/1.4 var(--font); }

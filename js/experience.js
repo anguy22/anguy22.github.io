@@ -26,7 +26,8 @@ export function initExperience() {
   let flight, origin, destination, startHeight;
   let tick = 0, focusAfter = null, steering = null;
   root.style.setProperty("--roles", total);
-  let settleTimer, previousY = scrollY, movingDown = true;
+  let lastPaint = -1, lastTime = 0, outgoing, incoming;
+  let flightIndex = -1;
 
   function animate(el, frames, duration, delay = 0) {
     if (motion.matches) return el.animate(frames, { duration, delay, easing: ease, fill: "backwards" });
@@ -83,7 +84,11 @@ export function initExperience() {
   function change(i, play = true, back) {
     const old = active;
     active = wrap(i);
+    outgoing?.cancel();
+    incoming?.cancel();
+    roles[old].querySelector(".art img").getAnimations().forEach(a => a.cancel());
     roles.forEach((role, n) => {
+      role.classList.remove("leaving");
       role.classList.toggle("current", n === active);
       const marker = cards[n].marker;
       if (n === active) marker.setAttribute("aria-current", "true");
@@ -94,17 +99,22 @@ export function initExperience() {
     find(".position").textContent = `( ${pad(active + 1)} / ${pad(total)} )`;
     if (old === active || !play) return;
     if (mobile.matches) browse(active, true);
+    if (!motion.matches) return;
     chime(active);
-    const reverse = back ?? active === wrap(old - 1);
-    animate(find(".current .art"), [
-      { clipPath: reverse ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" },
-      { clipPath: "inset(0 0 0 0)" }
-    ], 580);
-    animate(find(".current .art img"), [{ transform: "scale(1.14)" }, { transform: "none" }], 760);
+    const direction = (back ?? active === wrap(old - 1)) ? -1 : 1;
+    // Keep the old print underneath until the replacement has faded in.
+    const prior = roles[old];
+    prior.classList.add("leaving");
+    outgoing = animate(prior.querySelector(".art"), [
+      { opacity: 1 }, { opacity: 0 }
+    ], 340, 90);
+    outgoing.onfinish = () => prior.classList.remove("leaving");
+    incoming = animate(find(".current .art"), [{ opacity: 0 }, { opacity: 1 }], 300);
+    animate(find(".current .art img"), [{ transform: "scale(1.045)" }, { transform: "none" }], 470);
     const text = find(".current .role-text");
-    animate(text, [{ opacity: 0 }, { opacity: 1 }], 380);
-    animate(text.querySelector("h2"), [{ transform: "translateY(12px)" }, { transform: "none" }], 440);
-    prepareFlight();
+    text.getAnimations().forEach(a => a.cancel());
+    animate(text, [{ opacity: .15, transform: `translateY(${direction * 8}px)` },
+      { opacity: 1, transform: "none" }], 280);
   }
   change(0, false);
   // Buttons, markers, keys and swipes also move the page to that role's stretch of the run,
@@ -232,6 +242,8 @@ export function initExperience() {
   // ratio even when it lands in a wide, cropped mobile frame.
   function prepareFlight() {
     flight?.remove();
+    flight = null;
+    flightIndex = active;
     if (!pinned) return;
     const card = cards[active];
     const base = grid.getBoundingClientRect();
@@ -264,6 +276,7 @@ export function initExperience() {
     hold = pinned ? (travel - zoom) / total : 1;
     updateCount();
     prepareFlight();
+    lastPaint = -1;
     paint();
   }
 
@@ -278,15 +291,21 @@ export function initExperience() {
     if (Math.abs(scrollY - top) > 1) scrollTo({ top, behavior: "instant" });
     return true;
   }
-  function paint() {
+  function paint(now = performance.now()) {
     tick = 0;
     arrive();
+    const y = scrollY;
     const old = progress;
-    progress = pinned ? limit(scrollY / zoom) : 0;
-    // At rest the controls have their natural document positions. That keeps
-    // browser focus scrolling from pulling a sticky control back into the intro.
-    root.classList.toggle("moving", pinned && scrollY > 0 && scrollY < travel - 1);
-    root.classList.toggle("arrived", pinned && scrollY >= travel - 1);
+    const target = pinned ? limit(y / zoom) : 0;
+    // Ease the artwork only. Never move the document to finish a wheel gesture.
+    const elapsed = Math.min(34, Math.max(1, now - lastTime));
+    lastTime = now;
+    if (lastPaint < 0 || steering || y > zoom + hold || Math.abs(target - old) < .001) {
+      progress = target;
+    } else {
+      progress += (target - old) * (1 - Math.exp(-elapsed / 42));
+      tick = requestAnimationFrame(paint);
+    }
     if (progress > 0 && old === 0) {
       cards.forEach(card => card.li.classList.remove("lit"));
       // A plain scroll always starts the run at the first role and works left to right.
@@ -294,20 +313,25 @@ export function initExperience() {
         if (active) change(0, false);
         if (mobile.matches && visible) browse(0, true);
       }
-      prepareFlight();
+      if (mobile.matches || flightIndex !== active) prepareFlight();
     }
     // Past the zoom, each stretch of the run belongs to the next role, with the same
     // transition as the arrows.
-    if (pinned && !steering && scrollY >= zoom) {
-      const step = Math.min(total - 1, Math.floor((scrollY - zoom) / hold));
-      if (step !== active) change(step, true, step < active);
+    if (pinned && !steering && y > 0 && (y >= zoom || old === 1)) {
+      const step = Math.min(total - 1, Math.max(0, Math.floor((y - zoom) / hold)));
+      const boundary = zoom + Math.max(active, step) * hold;
+      if (step !== active && (Math.abs(step - active) > 1 || Math.abs(y - boundary) > 12)) {
+        change(step, y <= travel && progress > .92, step < active);
+      }
     }
     const p = limit((progress - .035) / .89);
+    if (lastPaint === p && !focusAfter) return;
+    lastPaint = p;
+    if (p > 0 && p < 1 && flightIndex !== active) prepareFlight();
     const t = p * p * (3 - 2 * p);
-    // Only the settled view should receive clicks or focus. Focusing a control
-    // during the zoom can interrupt native scrolling on slower devices.
-    landing.inert = pinned && p > 0;
-    details.inert = pinned && p < 1;
+    landing.inert = pinned && p >= .35;
+    details.inert = pinned && p < .35;
+    root.classList.toggle("zooming", pinned && p < 1);
     const fade = limit(p * 2.4);
     intro.style.opacity = foot.style.opacity = 1 - fade;
     intro.style.transform = `translateY(${-38 * fade}px)`;
@@ -329,7 +353,6 @@ export function initExperience() {
       const radius = (origin.radius * (1 - t) + destination.radius * t) / scale;
       flight.style.clipPath = `inset(${cut}px 0 ${crop - cut}px round ${radius}px)`;
     }
-    for (const role of roles) role.querySelector(".art").style.opacity = pinned && p < 1 ? 0 : 1;
     nav.style.setProperty("--spin", (t * 135) + "deg");
     if (focusAfter && (!pinned || (focusAfter === "detail" ? p === 1 : !p))) {
       const target = focusAfter === "detail" ? find(".current h2") : cards[active].link;
@@ -338,7 +361,7 @@ export function initExperience() {
     }
   }
   function schedule() {
-    if (!tick && (scrollY <= travel + 50 || progress < 1 || focusAfter)) tick = requestAnimationFrame(paint);
+    if (!tick && (pinned || focusAfter)) tick = requestAnimationFrame(paint);
   }
   function open(i) {
     if (mobile.matches) browse(i, true);
@@ -376,25 +399,16 @@ export function initExperience() {
   find(".index-foot a").onclick = e => { e.preventDefault(); open(mobile.matches ? visible : 0); };
   find(".detail-head a").onclick = e => { e.preventDefault(); close(); };
   nav.querySelector('[href="#experience"]').onclick = e => { e.preventDefault(); open(active); };
-  // Let a short wheel gesture finish the reveal instead of stranding the
-  // reader between two views. Leave native scrolling alone beyond the stage.
-  function settle() {
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(() => {
-      // If the visitor took over mid-trip, the scroll position decides again.
-      if (steering && !arrive()) { steering = null; schedule(); }
-      if (!pinned || scrollY <= .035 * zoom || scrollY >= .93 * zoom) return;
-      scrollTo({ top: movingDown ? zoom : 0, behavior: "smooth" });
-    }, 120);
-  }
-  addEventListener("scroll", () => {
-    clearTimeout(settleTimer);
-    movingDown = scrollY > previousY;
-    previousY = scrollY;
+  // Only explicit navigation owns a destination. Release it on user input.
+  function interrupt() {
+    if (!steering) return;
+    steering = null;
+    focusAfter = null;
     schedule();
-    if (!("onscrollend" in window)) settle();
-  }, { passive: true });
-  addEventListener("scrollend", settle);
+  }
+  addEventListener("wheel", interrupt, { passive: true });
+  addEventListener("touchstart", interrupt, { passive: true });
+  addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", measure);
   motion.addEventListener("change", measure);
   measure();

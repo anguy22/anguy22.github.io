@@ -1,6 +1,6 @@
 import { initSkills } from "./skills.js?v=40";
 import { initChess } from "./chess.js?v=32";
-import { initExperience } from "./experience.js?v=40";
+import { initExperience } from "./experience.js?v=41";
 import { initEducation } from "./education.js?v=40";
 import { chime } from "./sound.js?v=40";
 
