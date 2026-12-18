@@ -18,9 +18,9 @@
     imagesizes="(max-width: 760px) 70vw, (max-width: 1644px) 18vw, 281px">
   <link rel="preload" href="fonts/monaspace-argon/MonaspaceArgonVar.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/site.css?v=37">
-  <link rel="stylesheet" href="css/anatomy.css?v=42">
+  <link rel="stylesheet" href="css/anatomy.css?v=43">
   <link rel="stylesheet" href="css/education.css?v=42">
-  <link rel="stylesheet" href="css/projects.css?v=42">
+  <link rel="stylesheet" href="css/projects.css?v=43">
   <link rel="stylesheet" href="css/skills.css?v=37">
   <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -255,12 +255,24 @@
       <div class="showcase">
         <figure class="project-film">
           <canvas aria-hidden="true"></canvas>
-          <figcaption>Illustration</figcaption>
+          <figcaption>Review demo</figcaption>
+          <button type="button" class="gate-action" aria-label="Approve gate in demo">Approve gate</button>
           <button type="button" class="playback">Pause</button>
         </figure>
         <div class="project-list">
           <article>
-            <h3><button type="button" aria-expanded="true" aria-controls="flight-info">Flight automation</button></h3>
+            <h3><button type="button" aria-expanded="true" aria-controls="gate-info">Gated Agent Workflow</button></h3>
+            <div id="gate-info">
+              <h4>Claude Code plugin</h4>
+              <p>One agent builds each milestone and another tests it. Claude presents the results and waits for your approval before moving on.</p>
+              <nav class="project-links" aria-label="Gated Agent Workflow">
+                <a href="https://github.com/anguy22/gated-agent-workflow" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+                <a href="gated-agent-workflow/review.html" target="_blank" rel="noopener">Sample review <span aria-hidden="true">↗</span></a>
+              </nav>
+            </div>
+          </article>
+          <article>
+            <h3><button type="button" aria-expanded="false" aria-controls="flight-info">Flight automation</button></h3>
             <div id="flight-info"><h4>Sawtooth UAV Solutions</h4>
               <p>I wrote C and Python utilities to automate drone flights. Our team flew 56 FPV video missions and delivered every project on time.</p>
             </div>
@@ -418,6 +430,6 @@
   </div>
 </footer>
 
-<script type="module" src="js/site.js?v=42"></script>
+<script type="module" src="js/site.js?v=43"></script>
 </body>
 </html>

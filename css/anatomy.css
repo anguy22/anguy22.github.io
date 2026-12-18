@@ -90,12 +90,22 @@ main > section, #experience, #main { scroll-margin-top: var(--nav-h); }
   background: linear-gradient(115deg,transparent 25%, #ffffff45 48%, transparent 72%);
   transform: translateX(-100%); pointer-events: none;
 }
-.poster { transition: translate .3s var(--ease-out); }
+.card-face { display: block; pointer-events: none; transition: translate .3s var(--ease-out); }
 .posters li.lit { z-index: 2; }
 .posters:has(.lit) li:not(.lit) .print { opacity: .6; }
 .print { transition: opacity .3s; }
 @media (prefers-reduced-motion: no-preference) {
-  .lit .poster { translate: 0 -6px; }
+  @keyframes float-card {
+    0%, 100% { transform: translateY(5px); }
+    50% { transform: translateY(-5px); }
+  }
+  .card-face { animation: float-card 6.4s ease-in-out infinite; }
+  .posters li:nth-child(2) .card-face { animation-delay: -2.2s; animation-duration: 7s; }
+  .posters li:nth-child(3) .card-face { animation-delay: -4s; animation-duration: 5.8s; }
+  .posters li:nth-child(4) .card-face { animation-delay: -1.3s; animation-duration: 6.8s; }
+  .posters li:nth-child(5) .card-face { animation-delay: -3.6s; animation-duration: 7.3s; }
+  .lit .card-face, .travelling .card-face { animation-play-state: paused; }
+  .lit .card-face { translate: 0 -6px; }
   .lit .print img { transform: scale(1.09); }
   .lit .print::after { transform: translateX(100%); transition: transform .85s var(--ease-out); }
   .lit .plate-name svg { transform: translate(2px,-3px) rotate(-45deg); }

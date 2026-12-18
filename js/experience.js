@@ -49,7 +49,10 @@ export function initExperience() {
     img.sizes = "(max-width: 760px) 70vw, (max-width: 1644px) 18vw, 281px";
     img.loading = mobile.matches && i > 1 ? "lazy" : "eager";
     print.append(img);
-    link.append(name, print);
+    const float = document.createElement("span");
+    float.className = "card-face";
+    float.append(name, print);
+    link.append(float);
     li.append(link);
     row.append(li);
     link.addEventListener("pointerenter", e => {
@@ -73,7 +76,7 @@ export function initExperience() {
     marker.setAttribute("aria-label", label(i));
     marker.addEventListener("click", () => go(i));
     markers.append(marker);
-    return { li, link, name, print, img, marker };
+    return { li, link, float, name, print, img, marker };
   });
   root.classList.add("enhanced");
   const count = find(".index-count");
@@ -241,6 +244,10 @@ export function initExperience() {
 
   // Cache both boxes on layout changes. The moving image keeps its aspect
   // ratio even when it lands in a wide, cropped mobile frame.
+  function cardTop(card) {
+    const drift = card.float.getBoundingClientRect().top - card.link.getBoundingClientRect().top;
+    return card.li.getBoundingClientRect().top - grid.getBoundingClientRect().top + card.name.offsetHeight + drift;
+  }
   function prepareFlight() {
     flight?.remove();
     flight = null;
@@ -253,7 +260,7 @@ export function initExperience() {
     const target = art.getBoundingClientRect();
     // Match the mobile image crop throughout the transition.
     startHeight = card.print.offsetHeight;
-    origin = { x: source.left - base.left, y: source.top - base.top + card.name.offsetHeight, w: source.width, radius: parseFloat(getComputedStyle(card.print).borderRadius) };
+    origin = { x: source.left - base.left, y: cardTop(card), w: source.width, radius: parseFloat(getComputedStyle(card.print).borderRadius) };
     destination = { x: target.left - base.left, y: target.top - base.top, w: target.width, h: target.height, radius: parseFloat(getComputedStyle(art).borderRadius) };
     flight = card.img.cloneNode();
     flight.className = "flying-print";
@@ -306,6 +313,7 @@ export function initExperience() {
       progress += (target - old) * (1 - Math.exp(-elapsed / 42));
       tick = requestAnimationFrame(paint);
     }
+    if ((progress > 0) !== (old > 0)) row.classList.toggle("travelling", progress > 0);
     if (progress > 0 && old === 0) {
       cards.forEach(card => card.li.classList.remove("lit"));
       // A plain scroll always starts the run at the first role and works left to right.
@@ -313,7 +321,9 @@ export function initExperience() {
         if (active) change(0, false);
         if (mobile.matches && visible) browse(0, true);
       }
+      // Capture the floating card at its paused height for a seamless zoom.
       if (mobile.matches || flightIndex !== active) prepareFlight();
+      else origin.y = cardTop(cards[active]);
     }
     // Past the zoom, each stretch of the run belongs to the next role, with the same
     // transition as the arrows.

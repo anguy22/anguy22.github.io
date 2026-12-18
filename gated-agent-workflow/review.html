@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G2 review · M2 Check out and return: gate review</title>
+<style>
+/* Gate review deck: lab report format (plain header lines, labelled sections, numbered captions, black and white) */
+:root { --ink:#000; --grey:#555; --light:#8a8a8a; --code:#f6f6f6; --hl:#e4e4e4; --frame:#bdbdbd; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #d6d6d6; color: var(--ink); font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif; overflow: hidden; }
+.stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+.slide { position: absolute; width: 1280px; height: 720px; background: #fff; box-shadow: 0 3px 18px rgba(0,0,0,.18);
+  padding: 40px 64px 58px; display: none; flex-direction: column; transform-origin: center center; }
+.slide.on { display: flex; }
+.body { flex: 1; min-height: 0; font-size: 19px; line-height: 1.38; overflow: hidden; }
+.pg { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; font-size: 15px; }
+.tag { position: absolute; left: 64px; bottom: 20px; font-size: 13px; color: var(--light); }
+
+/* header lines (first slide), in place of a title page */
+.hdr .title { font-size: 1.75em; font-weight: 700; margin: 0 0 .35em; line-height: 1.15; }
+.hdr .line { margin: 0 0 .12em; }
+.hdr .line b { font-weight: 700; }
+.hdr hr { border: 0; border-top: 1px solid var(--ink); margin: .7em 0 .8em; }
+
+/* section headings */
+h2 { font-size: 1.5em; font-weight: 700; margin: 0 0 .45em; line-height: 1.15; }
+h3 { font-size: 1.1em; font-weight: 700; margin: .5em 0 .3em; }
+h2 + h3 { margin-top: 0; }
+p { margin: 0 0 .55em; }
+ul, ol { margin: 0 0 .55em; padding-left: 1.25em; }
+li { margin: 0 0 .25em; }
+code { font-family: Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", monospace; font-size: .9em; background: var(--code); padding: 0 .2em; }
+.eq { text-align: center; font-style: italic; margin: .4em 0 .7em; }
+.note { font-style: italic; font-size: .85em; color: #222; }
+.muted { color: var(--grey); }
+.cols { display: grid; gap: 1.6em; align-items: start; }
+.cols > * { min-width: 0; }
+
+/* tables: numbered bold-italic caption above, thin black grid, bold header row, italic note below */
+.tbl { margin: 0 0 .7em; }
+.cap { font-weight: 700; font-style: italic; font-size: .92em; margin: 0 0 .3em; }
+table.grid { border-collapse: collapse; width: 100%; font-size: .84em; }
+table.grid th, table.grid td { border: 1px solid var(--ink); padding: .28em .5em; text-align: left; vertical-align: top; }
+table.grid th { font-weight: 700; }
+table.grid td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.grid td.ok { font-weight: 700; }
+table.grid td.bad { font-weight: 700; text-decoration: underline; }
+.tbl .note { margin-top: .3em; }
+
+/* figures: numbered bold-italic caption below */
+figure { margin: 0 0 .7em; }
+figure img { display: block; max-width: 100%; max-height: 22em; margin: 0 auto; border: 1px solid var(--frame); }
+figcaption { font-weight: 700; font-style: italic; font-size: .92em; margin-top: .35em; text-align: center; }
+
+/* code panels (rendered from the real files) */
+figure.code .win { border: 1px solid var(--frame); background: var(--code); overflow: hidden; }
+figure.code .file { font-family: Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", monospace; font-size: .72em; padding: .35em .7em; border-bottom: 1px solid var(--frame); background: #ececec; }
+figure.code table { border-collapse: collapse; width: 100%; font-family: Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", monospace; font-size: .74em; line-height: 1.42; }
+figure.code td { padding: 0 .7em; white-space: pre; vertical-align: top; }
+figure.code td.ln { color: var(--light); text-align: right; width: 1%; user-select: none; border-right: 1px solid #d8d8d8; }
+figure.code tr.hl td { background: var(--hl); }
+figure.code tr.hl td.ln { color: var(--ink); font-weight: 700; }
+figure.code .more { font-size: .72em; color: var(--grey); padding: .2em .7em; font-style: italic; }
+/* syntax: greyscale, so it prints like the report */
+.k, .kd, .kn, .kr, .kc, .kt, .ow { font-weight: 700; }
+.s, .s1, .s2, .sb, .sd, .se, .si, .sx, .sa { color: #4a4a4a; }
+.c, .c1, .cm, .ch, .cs, .cp, .cpf { color: #7a7a7a; font-style: italic; }
+.m, .mi, .mf, .mh, .mo { color: #222; }
+.nf, .fm, .nc { text-decoration: underline; text-decoration-color: #aaa; }
+
+/* decision requested */
+.dec { display: grid; grid-template-columns: repeat(4, 1fr); gap: .7em; margin: .3em 0 .8em; }
+.dec div { border: 1px solid var(--frame); padding: .5em .7em; font-size: .86em; }
+.dec div b { display: block; font-size: 1.12em; margin-bottom: .15em; }
+.dec div.rec { border: 2.5px solid var(--ink); }
+.dec div.rec b::after { content: "  · recommended"; font-weight: 400; font-style: italic; font-size: .8em; }
+
+/* controls (outside the slide) */
+.ctl { position: fixed; right: 14px; bottom: 10px; display: flex; gap: 6px; align-items: center; font-size: 14px; color: #333; }
+.ctl button { font: inherit; border: 1px solid #999; background: #f4f4f4; padding: 4px 10px; cursor: pointer; }
+.ctl button:hover { background: #fff; }
+.hint { position: fixed; left: 14px; bottom: 12px; font-size: 13px; color: #555; }
+
+@media print {
+  @page { size: 13.333in 7.5in; margin: 0; }
+  body { background: #fff; overflow: visible; }
+  .stage { position: static; display: block; }
+  .slide { display: flex !important; position: relative; transform: none !important; box-shadow: none; page-break-after: always; break-after: page; }
+  .ctl, .hint { display: none; }
+}
+@media screen and (max-width: 1000px) {
+  .stage { bottom: 60px; display: block; overflow-y: auto; background: white; }
+  .slide { position: static; transform: none !important; width: auto; height: auto;
+    padding: 24px 5vw; box-shadow: none; }
+  .body { flex: auto; overflow: visible; overflow-wrap: anywhere; font-size: 17px !important; }
+  .cols { grid-template-columns: 1fr !important; }
+  .tbl, figure.code .win { overflow-x: auto; overflow-wrap: normal; }
+  table.grid { min-width: 460px; }
+  figure.code table { font-size: 14px !important; }
+  .tag, .pg, .hint { display: none; }
+  .ctl { right: 0; left: 0; bottom: 0; background: #eee; height: 60px; justify-content: center; gap: 12px; }
+  .ctl button { min-width: 44px; min-height: 44px; border-radius: 6px; font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+<section class="slide" aria-label="Slide 1"><div class="body"><div class="hdr"><p class="title">M2 Check out and return: gate review</p><p class="line"><b>Project:</b> Equipment checkout app (example)</p><p class="line"><b>Milestone:</b> M2 Check out and return</p><p class="line"><b>Gate:</b> G2 · Tier T2 · Round 1</p><p class="line"><b>Agents:</b> Builder (Claude Code), Verifier (Claude Code, separate context), Explainer (Claude Code)</p><p class="line"><b>Reviewer:</b> Andrew Nguyen</p><p class="line"><b>Date:</b> 2026-12-18 · commit d548d4a</p><hr></div><h2>Objective</h2><p>Let staff check shared equipment out under their name and return it, without ever double-booking an item. Scope and criteria are in <code>gated/milestones/M2.md</code>.</p></div><div class="tag">G2 · M2 Check out and return</div><div class="pg">1</div></section>
+<section class="slide" aria-label="Slide 2"><div class="body"><h2>Methods / Procedures</h2><ol><li>The builder agent implemented <code>checkout()</code> and <code>returnItem()</code> in <code>app.js</code> and the Check out and Return buttons on the items page, working only from the milestone card.</li><li>The verifier agent, in a separate context, ran <code>node test.js</code>: 7 checks covering the 4 acceptance criteria and 3 edge cases (blank names, unknown ids, the 7-day overdue boundary).</li><li>The verifier found 2 defects. The builder fixed D1 in round 1, and the verifier re-ran all 7 checks.</li><li>The explainer agent captured the items page at 1440 px and 390 px with Playwright and built this deck.</li></ol>
+<div class="tbl"><p class="cap">Table 1: Files changed since the G1 sign-off</p><table class="grid"><thead><tr><th>File</th><th>Added</th><th>Removed</th></tr></thead><tbody><tr><td><code>app.js</code></td><td class="num">+31</td><td class="num">−0</td></tr><tr><td><code>test.js</code></td><td class="num">+45</td><td class="num">−0</td></tr><tr><td><b>Total</b></td><td class="num"><b>+76</b></td><td class="num"><b>−0</b></td></tr></tbody></table><p class="note"><b>Note:</b> From <code>git diff --numstat</code> between the G1 and G2 commits.</p></div></div><div class="tag">G2 · M2 Check out and return</div><div class="pg">2</div></section>
+<section class="slide" aria-label="Slide 3"><div class="body"><h2>Results</h2><h3>Live site</h3><div class="cols" style="grid-template-columns:2.2fr 1fr"><div><figure><img src="img/desktop.png" alt="Items page at 1440 px after M2, with Check out and Return buttons and status badges"><figcaption>Figure 1: Items page at 1440 px after M2, with Check out and Return buttons and status badges</figcaption></figure></div><div><figure><img src="img/mobile.png" alt="The same page at 390 px; the ID column is hidden by design"><figcaption>Figure 2: The same page at 390 px; the ID column is hidden by design</figcaption></figure></div></div></div><div class="tag">G2 · M2 Check out and return</div><div class="pg">3</div></section>
+<section class="slide" aria-label="Slide 4"><div class="body"><h2>Results</h2><h3>Key code</h3><div class="cols" style="grid-template-columns:1.55fr 1fr"><div><figure class="code"><div class="win"><div class="file">app.js · lines 18–31</div><table><tr class=""><td class="ln">18</td><td><span class="kd">function</span><span class="w"> </span><span class="nx">checkout</span><span class="p">(</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">person</span><span class="p">,</span><span class="w"> </span><span class="nx">now</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td></tr><tr class=""><td class="ln">19</td><td><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">findItem</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="p">;</span></td></tr><tr class=""><td class="ln">20</td><td><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">item</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ok</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="sb">`</span><span class="sb">No item with id </span><span class="si">${</span><span class="nx">id</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="p">}</span><span class="p">;</span></td></tr><tr class="hl"><td class="ln">21</td><td><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">who</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">person</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="p">)</span><span class="p">.</span><span class="nx">trim</span><span class="p">(</span><span class="p">)</span><span class="p">;</span></td></tr><tr class="hl"><td class="ln">22</td><td><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">who</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ok</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Enter who is checking it out&quot;</span><span class="w"> </span><span class="p">}</span><span class="p">;</span></td></tr><tr class="hl"><td class="ln">23</td><td><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">item</span><span class="p">.</span><span class="nx">status</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s2">&quot;available&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td></tr><tr class="hl"><td class="ln">24</td><td><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ok</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">item</span><span class="p">.</span><span class="nx">name</span><span class="si">}</span><span class="sb"> is already checked out by </span><span class="si">${</span><span class="nx">item</span><span class="p">.</span><span class="nx">holder</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="p">}</span><span class="p">;</span></td></tr><tr class="hl"><td class="ln">25</td><td><span class="w">  </span><span class="p">}</span></td></tr><tr class=""><td class="ln">26</td><td><span class="w">  </span><span class="nx">item</span><span class="p">.</span><span class="nx">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;out&quot;</span><span class="p">;</span></td></tr><tr class=""><td class="ln">27</td><td><span class="w">  </span><span class="nx">item</span><span class="p">.</span><span class="nx">holder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">who</span><span class="p">;</span></td></tr><tr class=""><td class="ln">28</td><td><span class="w">  </span><span class="nx">item</span><span class="p">.</span><span class="nx">since</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">now</span><span class="p">.</span><span class="nx">toISOString</span><span class="p">(</span><span class="p">)</span><span class="p">;</span></td></tr><tr class=""><td class="ln">29</td><td><span class="w">  </span><span class="nx">log</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="p">{</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;checkout&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">person</span><span class="o">:</span><span class="w"> </span><span class="nx">who</span><span class="p">,</span><span class="w"> </span><span class="nx">at</span><span class="o">:</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">since</span><span class="w"> </span><span class="p">}</span><span class="p">)</span><span class="p">;</span></td></tr><tr class=""><td class="ln">30</td><td><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ok</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="p">}</span><span class="p">;</span></td></tr><tr class=""><td class="ln">31</td><td><span class="p">}</span></td></tr></table></div><figcaption>Figure 3: <code>checkout()</code> refuses blank names and double-booking before it changes any state. (Shaded lines are the guards tested by A2 and A2b.)</figcaption></figure></div><div><p>Every refusal returns before line 26, the first line that changes state. That ordering is what check A2 proves: the item list is byte-for-byte identical before and after a refused checkout.</p>
+<p>Line 21 is the round-1 fix for defect D1: a name made only of spaces is now trimmed to empty and refused.</p></div></div></div><div class="tag">G2 · M2 Check out and return</div><div class="pg">4</div></section>
+<section class="slide" aria-label="Slide 5"><div class="body"><h2>Results</h2><h3>Checks run by the verifier</h3><div class="tbl"><p class="cap">Table 2: Output of <code>node test.js</code> after round 1</p><table class="grid"><thead><tr><th>ID</th><th>Check</th><th>Result</th></tr></thead><tbody><tr><td>A1</td><td>Checking out an available item marks it out</td><td class="ok">Pass</td></tr><tr><td>A2</td><td>Checking out an item that is already out is refused and changes nothing</td><td class="ok">Pass</td></tr><tr><td>A2b</td><td>A blank name is refused</td><td class="ok">Pass</td></tr><tr><td>A3</td><td>Returning an item records the return and frees it</td><td class="ok">Pass</td></tr><tr><td>A3b</td><td>Returning an item that is not out is refused</td><td class="ok">Pass</td></tr><tr><td>E1</td><td>Unknown item ids are refused</td><td class="ok">Pass</td></tr><tr><td>E2</td><td>Overdue lists only items out longer than 7 days</td><td class="ok">Pass</td></tr></tbody></table><p class="note"><b>Note:</b> Full output in <code>gated/evidence/M2/test_results.txt</code>.</p></div>
+<p class="eq">Checks passed = 7 ÷ 7 = 100%  ·  defects found = 2 (1 fixed, 1 accepted)</p></div><div class="tag">G2 · M2 Check out and return</div><div class="pg">5</div></section>
+<section class="slide" aria-label="Slide 6"><div class="body"><h2>Required Checks</h2><div class="tbl"><p class="cap">Table 3: Acceptance criteria and evidence</p><table class="grid"><thead><tr><th>#</th><th>Criterion</th><th>Evidence</th><th>Result</th></tr></thead><tbody><tr><td>A1</td><td>Checking out an available item marks it out</td><td><code>test_results.txt</code> (A1)</td><td class="ok">Pass</td></tr><tr><td>A2</td><td>Checking out an item that is already out is refused and changes nothing</td><td><code>test_results.txt</code> (A2, A2b)</td><td class="ok">Pass</td></tr><tr><td>A3</td><td>Returning an item records the return and frees it</td><td><code>test_results.txt</code> (A3, A3b)</td><td class="ok">Pass</td></tr><tr><td>A4</td><td>The items page works at 1440 px and 390 px</td><td>Figures 1 and 2; <code>img/desktop.png</code>, <code>img/mobile.png</code></td><td class="ok">Pass</td></tr></tbody></table><p class="note"><b>Note:</b> 4 of 4 criteria met.</p></div>
+<div class="tbl"><p class="cap">Table 4: Defects found by the verifier</p><table class="grid"><thead><tr><th>#</th><th>Severity</th><th>Defect</th><th>Answer</th></tr></thead><tbody><tr><td>D1</td><td>Should fix</td><td>A name made only of spaces was accepted</td><td>Fixed in round 1; covered by check A2b</td></tr><tr><td>D2</td><td>Note</td><td>Checkouts are held in memory, so a page reload clears them</td><td>Accepted: storage is out of scope until M4</td></tr></tbody></table><p class="note"><b>Note:</b> From <code>gated/evidence/M2/defects.md</code>.</p></div></div><div class="tag">G2 · M2 Check out and return</div><div class="pg">6</div></section>
+<section class="slide" aria-label="Slide 7"><div class="body"><h2>Discussion</h2><p>All 4 acceptance criteria are met. The cases a builder most often misses (blank names, unknown ids, returning an item twice) are refused without changing state, and check A2 confirms it by comparing the full item list before and after a refused checkout.</p>
+<p>The verifier found 2 defects. D1 was a real bug and is fixed and covered by a check. D2 is a limitation, not a bug: checkouts live in memory, so a reload clears them. That is acceptable at this gate because storage is decided at M4, but <b>staff must not use this build yet</b>.</p>
+<p>Limitations: the checks run the logic in Node, not through the browser, so the button handlers are covered only by the screenshots. Two people checking out the same item at the same moment can&#x27;t happen until there is shared storage, so M4 needs a test for it.</p></div><div class="tag">G2 · M2 Check out and return</div><div class="pg">7</div></section>
+<section class="slide" aria-label="Slide 8"><div class="body"><h2>Next Steps</h2><ul><li><b>If Go:</b> start M3, the overdue view for managers. It reuses <code>overdue()</code>, which check E2 already covers.</li><li><b>If Recycle:</b> the builder works through your feedback, and the verifier re-runs all 7 checks before the next review.</li><li><b>Carried to M4:</b> choose storage, then add a test for two simultaneous checkouts of the same item.</li></ul>
+<h3>Decision requested</h3>
+<div class="dec"><div class="rec"><b>Go</b>Sign this version. The next milestone starts.</div><div class=""><b>Recycle</b>Back to the builder with your feedback and the defect list.</div><div class=""><b>Hold</b>Pause until a missing input or decision arrives.</div><div class=""><b>Kill</b>Stop this milestone and update the plan.</div></div><p>We recommend <b>Go</b>: every acceptance criterion passed with evidence, the one real defect is fixed and covered by a check, and the open limitation (in-memory state) is out of scope until M4.</p></div><div class="tag">G2 · M2 Check out and return</div><div class="pg">8</div></section>
+<section class="slide" aria-label="Slide 9"><div class="body"><h2>AI Contribution and References</h2><ul><li><b>Builder agent (Claude Code):</b> implemented check-out and return in <code>app.js</code>; fixed D1 in round 1.</li><li><b>Verifier agent (Claude Code, separate context):</b> ran 7 checks, found D1 and D2, saved the evidence.</li><li><b>Explainer agent (Claude Code):</b> captured the screenshots and built this deck.</li><li><b>Andrew Nguyen (reviewer):</b> approved the milestone card; decides this gate.</li></ul>
+<h3>References</h3>
+<ul><li><code>gated/milestones/M2.md</code>: milestone card and acceptance criteria</li><li><code>gated/evidence/M2/test_results.txt</code>: verifier output</li><li><code>gated/evidence/M2/defects.md</code>: defects and answers</li><li><code>gated/evidence/M2/img/</code>: screenshots and code image</li></ul></div><div class="tag">G2 · M2 Check out and return</div><div class="pg">9</div></section>
+</div>
+<div class="hint">← → to move · P to print or save as PDF</div>
+<div class="ctl"><button id="prev" type="button" aria-label="Previous slide">‹</button><span id="cnt"></span><button id="next" type="button" aria-label="Next slide">›</button><button id="print" type="button">Print / PDF</button></div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var i = 0;
+  function fit(s) {
+    // shrink the slide's text until it fits, never below 72%
+    var b = s.querySelector(".body"); if (!b || innerWidth <= 1000) return;
+    var size = 19; b.style.fontSize = size + "px";
+    while (b.scrollHeight > b.clientHeight + 1 && size > 13.7) { size -= 0.5; b.style.fontSize = size + "px"; }
+    // long code lines: shrink that panel's code until it fits its column
+    Array.prototype.forEach.call(s.querySelectorAll("figure.code .win"), function (w) {
+      var t = w.querySelector("table"); if (!t) return;
+      var px = parseFloat(getComputedStyle(t).fontSize);
+      while (t.scrollWidth > w.clientWidth + 1 && px > 9) { px -= 0.5; t.style.fontSize = px + "px"; }
+    });
+  }
+  function scale() {
+    var k = Math.min(window.innerWidth / 1280, (window.innerHeight - 34) / 720) * 0.97;
+    slides.forEach(function (s) { s.style.transform = "scale(" + k + ")"; });
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.classList.toggle("on", k === i); });
+    fit(slides[i]);
+    document.getElementById("stage").scrollTop = 0;
+    document.getElementById("cnt").textContent = (i + 1) + " / " + slides.length;
+    if (location.hash !== "#" + (i + 1)) history.replaceState(null, "", "#" + (i + 1));
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.target.closest("button") && ["Enter", " "].includes(e.key)) return;
+    if (["ArrowRight", "PageDown", " ", "Enter"].indexOf(e.key) >= 0) { e.preventDefault(); show(i + 1); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].indexOf(e.key) >= 0) { e.preventDefault(); show(i - 1); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key === "p" || e.key === "P") window.print();
+  });
+  document.getElementById("stage").addEventListener("click", function (e) { if (innerWidth > 1000 && !e.target.closest("a")) show(i + 1); });
+  document.getElementById("prev").onclick = function () { show(i - 1); };
+  document.getElementById("next").onclick = function () { show(i + 1); };
+  document.getElementById("print").onclick = function () { window.print(); };
+  function fitAll() {
+    slides.forEach(function (s) { var was = s.classList.contains("on"); s.classList.add("on"); fit(s); if (!was) s.classList.remove("on"); });
+  }
+  window.addEventListener("resize", scale);
+  scale();
+  var start = parseInt((location.hash || "#1").slice(1), 10);
+  show(isNaN(start) ? 0 : start - 1);
+  fitAll();
+  window.addEventListener("load", fitAll);
+  window.addEventListener("hashchange", function () {
+    var n = parseInt(location.hash.slice(1), 10);
+    if (!isNaN(n) && n - 1 !== i) show(n - 1);
+  });
+})();
+</script>
+</body>
+</html>
