@@ -44,23 +44,6 @@ function voice(hz, start, volume, decay) {
   source.stop(start + decay + .02);
 }
 
-// A cartoon knock for a GPA drop: a falling tone. The rising version is the comeback.
-export function bonk(up = false) {
-  if (!context || toggle.getAttribute("aria-pressed") !== "true") return;
-  const now = context.currentTime;
-  const source = context.createOscillator();
-  const envelope = context.createGain();
-  source.type = up ? "sine" : "triangle";
-  source.frequency.setValueAtTime(up ? 520 : 340, now);
-  source.frequency.exponentialRampToValueAtTime(up ? 1040 : 86, now + (up ? .16 : .22));
-  envelope.gain.setValueAtTime(0, now);
-  envelope.gain.linearRampToValueAtTime(up ? .2 : .38, now + .008);
-  envelope.gain.exponentialRampToValueAtTime(.0001, now + (up ? .3 : .28));
-  source.connect(envelope).connect(master);
-  source.start(now);
-  source.stop(now + .34);
-}
-
 export function chime(index, short = false) {
   if (!context || toggle.getAttribute("aria-pressed") !== "true") return;
   const now = context.currentTime;

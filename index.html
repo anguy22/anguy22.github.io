@@ -18,7 +18,8 @@
     imagesizes="(max-width: 760px) 70vw, (max-width: 1644px) 15vw, 244px">
   <link rel="preload" href="fonts/monaspace-argon/MonaspaceArgonVar.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/site.css?v=37">
-  <link rel="stylesheet" href="css/anatomy.css?v=38">
+  <link rel="stylesheet" href="css/anatomy.css?v=39">
+  <link rel="stylesheet" href="css/education.css?v=39">
   <link rel="stylesheet" href="css/skills.css?v=37">
   <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -229,42 +230,67 @@
 
   <section class="section" id="education" aria-labelledby="h-education">
     <div class="wrap">
-      <h2 class="section-title" id="h-education" tabindex="-1">Education</h2>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <g id="scholarship"><path d="m7 14-2 7 4-1 2 2 1-5 1 5 2-2 4 1-2-7"/><circle cx="12" cy="9" r="7"/><circle cx="12" cy="9" r="3.6"/></g>
+          <g id="certificate"><path d="M5 2h10l4 4v16H5zM14 2v5h5M8.5 14l2.5 2.5 4.5-5"/></g>
+        </defs>
+      </svg>
+      <div class="edu-heading">
+        <h2 class="section-title" id="h-education" tabindex="-1">Education</h2>
+        <span>Aug 2024 – May 2028</span>
+      </div>
       <div class="university">
         <img src="img/purdue-p.png" width="240" height="129" alt="">
         <div>
           <h3>Purdue University</h3>
-          <p>Industrial Engineering · Statistics minor</p>
+          <p>Industrial Engineering <span>Statistics minor</span></p>
         </div>
-        <div class="academic">
-          <p>Aug 2024 – May 2028</p>
-          <p>3.90 GPA</p>
-        </div>
+        <p class="academic"><strong>3.90</strong> GPA</p>
       </div>
-      <div class="semesters" data-start="2024-08" data-end="2028-05">
-        <ol class="terms" aria-label="GPA by term">
-          <li data-date="2025-05-10" data-gpa="4.00">Freshman year <span>4.00</span></li>
-          <li data-date="2025-12-15" data-gpa="3.94">Sophomore fall <span>3.94</span></li>
-          <li data-date="2026-05-10" data-gpa="3.89">Sophomore spring <span>3.89</span></li>
-          <li data-date="2026-12-15" data-gpa="3.90">Junior fall <span>3.90</span></li>
-        </ol>
-      </div>
-      <div class="credentials">
-        <div>
-          <h3>Scholarships</h3>
-          <ul>
-            <li data-date="2024-10-15">Presidential Scholarship <span>Freshman fall</span></li>
-            <li data-date="2024-10-15">Simplot Foundation Scholarship <span>Freshman fall</span></li>
-            <li data-date="2026-10-15">Dr. Barany Endowed Scholar <span>Junior fall</span></li>
-          </ul>
+      <div class="record" data-start="2024-08">
+        <div class="record-key" role="group" aria-label="Highlight on timeline">
+          <button type="button" data-kind="scholarship" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><use href="#scholarship"/></svg>Scholarships</button>
+          <button type="button" data-kind="certificate" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><use href="#certificate"/></svg>Certifications</button>
         </div>
-        <div>
-          <h3>Certifications</h3>
-          <ul>
-            <li data-date="2026-03-10">Semiconductors &amp; Microelectronics <span>Sophomore spring</span></li>
-            <li data-date="2026-03-10">Semiconductor Fabrication <span>Sophomore spring</span></li>
-            <li data-date="2026-10-15">Data Science Applications <span>Junior fall</span></li>
-          </ul>
+        <div class="calendar">
+          <canvas aria-hidden="true"></canvas>
+          <ol aria-label="Purdue academic timeline">
+          <li class="milestone" data-date="2024-10">
+            <h4>Fall 2024</h4>
+            <ul>
+              <li class="scholarship"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><use href="#scholarship"/></svg><span><span class="sr-only">Scholarship </span>Presidential Scholarship</span></li>
+              <li class="scholarship"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><use href="#scholarship"/></svg><span><span class="sr-only">Scholarship </span>Simplot Foundation Scholarship</span></li>
+            </ul>
+          </li>
+          <li class="result" data-date="2025-05">
+            <time datetime="2025-05">May 2025</time><span><span class="sr-only">GPA </span>4.00</span>
+          </li>
+          <li class="result" data-date="2025-12">
+            <time datetime="2025-12">Dec 2025</time><span><span class="sr-only">GPA </span>3.94</span>
+          </li>
+          <li class="milestone" data-date="2026-03">
+            <h4>Spring 2026</h4>
+            <ul>
+              <li class="certificate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><use href="#certificate"/></svg><span><span class="sr-only">Certification </span>Semiconductors &amp; Microelectronics</span></li>
+              <li class="certificate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><use href="#certificate"/></svg><span><span class="sr-only">Certification </span>Semiconductor Fabrication</span></li>
+            </ul>
+          </li>
+          <li class="result" data-date="2026-05">
+            <time datetime="2026-05">May 2026</time><span><span class="sr-only">GPA </span>3.89</span>
+          </li>
+          <li class="milestone" data-date="2026-10">
+            <h4>Fall 2026</h4>
+            <ul>
+              <li class="scholarship"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><use href="#scholarship"/></svg><span><span class="sr-only">Scholarship </span>Dr. Barany Endowed Scholar</span></li>
+              <li class="certificate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><use href="#certificate"/></svg><span><span class="sr-only">Certification </span>Data Science Applications</span></li>
+            </ul>
+          </li>
+          <li class="result" data-date="2026-12">
+            <time datetime="2026-12">Dec 2026</time><span><span class="sr-only">GPA </span>3.90</span>
+          </li>
+          </ol>
+          <span class="grade-label" aria-hidden="true">GPA</span>
         </div>
       </div>
     </div>
@@ -406,6 +432,6 @@
   </div>
 </footer>
 
-<script type="module" src="js/site.js?v=38"></script>
+<script type="module" src="js/site.js?v=39"></script>
 </body>
 </html>
