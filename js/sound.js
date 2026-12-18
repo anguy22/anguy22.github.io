@@ -1,10 +1,9 @@
 // Six notes for the site controls. The second voice trails the first like
-// the ring of a struck glass. Only an explicit click enables audio.
+// the ring of a struck glass. Create the context on the first interaction.
 const notes = [293.66, 369.99, 440, 493.88, 554.37, 587.33];
 let context, master;
 const toggle = document.querySelector(".sound");
 const Audio = window.AudioContext || window.webkitAudioContext;
-toggle.hidden = !Audio;
 
 function setEnabled(on) {
   toggle.setAttribute("aria-pressed", String(on));
@@ -12,24 +11,10 @@ function setEnabled(on) {
   if (master) master.gain.setTargetAtTime(on ? .24 : 0, context.currentTime, .012);
 }
 
-toggle.addEventListener("click", async () => {
-  try {
-    if (!context) {
-      context = new Audio();
-      master = context.createGain();
-      master.gain.value = 0;
-      master.connect(context.destination);
-    }
-    const enable = toggle.getAttribute("aria-pressed") !== "true";
-    setEnabled(enable);
-    if (enable) {
-      await context.resume();
-      chime(3);
-    }
-  } catch {
-    setEnabled(false);
-    toggle.hidden = true;
-  }
+toggle.addEventListener("click", () => {
+  const enable = toggle.getAttribute("aria-pressed") !== "true";
+  setEnabled(enable);
+  if (enable) chime(3);
 });
 
 function voice(hz, start, volume, decay) {
@@ -44,8 +29,20 @@ function voice(hz, start, volume, decay) {
   source.stop(start + decay + .02);
 }
 
-export function chime(index, short = false) {
-  if (!context || toggle.getAttribute("aria-pressed") !== "true") return;
+export async function chime(index, short = false) {
+  if (!Audio || toggle.getAttribute("aria-pressed") !== "true") return;
+  try {
+    if (!context) {
+      context = new Audio();
+      master = context.createGain();
+      master.gain.value = .24;
+      master.connect(context.destination);
+    }
+    if (context.state === "suspended") await context.resume();
+  } catch {
+    return;
+  }
+  if (toggle.getAttribute("aria-pressed") !== "true") return;
   const now = context.currentTime;
   const f = notes[index % notes.length];
   voice(f, now, short ? .21 : .32, short ? .32 : .91);

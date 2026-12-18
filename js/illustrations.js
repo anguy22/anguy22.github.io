@@ -32,15 +32,6 @@ function glow(c, x, y, size, color) {
   c.fillStyle = light;
   c.fillRect(x-size,y-size,size*2,size*2);
 }
-function metal(c, x, width, warm) {
-  const shade = c.createLinearGradient(x-width/2,0,x+width/2,0);
-  const stops = warm
-    ? ["#573620","#ffc472","#ffedcf","#ae6532","#36201b","#ffaa68"]
-    : ["#33384c","#919cbe","#fafaff","#596283","#111528","#939dc6"];
-  stops.forEach((color,i) => shade.addColorStop(i/5, color));
-  return shade;
-}
-
 // Locate a candidate tool among the aisles, then outline its floor space.
 function fab(c,t) {
   const a = .57 + .1 * sin(.36*t);
@@ -163,66 +154,77 @@ function ranking(c,t) {
   }
 }
 
-function drone(c,t) {
-  // A flight track beneath the quadrotor, with a moving ground fix.
-  const arc = u => [300*cos(u),155+108*sin(u*2)];
-  const points = Array.from({length:161},(_,i) => arc(tau*i/160));
-  path(c,points,"#afbfe080",1.4);
-  for (let j=0;j<8;j++) oval(c,...arc(PI*j/4),6,6,"#111529",gold,1.5);
-  const u = t*.56+.8;
-  path(c,Array.from({length:31},(_,i) => arc(u-.02*(30-i))),gold,3);
-  glow(c,...arc(u),29,gold);
-  oval(c,...arc(u),5,5,"white");
+// Students connect through the traces on a shared chip carrier.
+function alliance(c,t) {
+  c.translate(0,23);
+  const p = (x,y,z=0) => [(x-y)*.9,(x+y)*.6-z];
+  const students = [];
+  for (const a of [-1,1]) {
+    for (const b of [-1,1]) {
+      for (const swap of [false,true]) {
+        const trace = (x,y) => swap ? p(b*y,a*x) : p(a*x,b*y);
+        const points = [trace(88,44),trace(151,44),trace(197,90),trace(267,90)];
+        for (const offset of [-16,0,16]) {
+          const wire = [trace(88,44+offset),trace(151,44+offset),trace(197,90+offset),trace(267,90+offset)];
+          path(c,wire,"#1a2342",9);
+          path(c,wire,offset ? "#687bab" : gold,offset ? 1.6 : 3);
+        }
+        const progress = (t*.38+students.length*.37)%1;
+        const u = (swap ? progress : 1-progress)*3;
+        const i = Math.min(2,Math.floor(u));
+        const [x,y] = points[i].map((v,j) => v+(points[i+1][j]-v)*(u-i));
+        glow(c,x,y,24,gold);
+        oval(c,x,y,4,4,"#fffbe3");
+        students.push([...points[3], Math.max(0,1-Math.min(progress,1-progress)*5)]);
+      }
+    }
+  }
 
-  c.translate(16*sin(.7*t),-66+14*cos(1.1*t));
-  c.rotate(.065*sin(t)-.075);
-  const yaw = .31+.13*sin(t*.55);
-  const p = (x,y) => [x*cos(yaw)-y*sin(yaw),.52*(x*sin(yaw)+y*cos(yaw))];
-  const hubs = [-1,1].flatMap(i => [-1,1].map(j => p(i*154,j*145))).sort((a,b) => a[1]-b[1]);
-  function rotor([x,y],i) {
-    path(c,[[0,0],[x,y]],"#b2c1e6",25);
-    path(c,[[0,0],[x,y]],"#242d49",21);
-    path(c,[[0,-5],[x,y-5]],"#63739d",5);
-    c.translate(x,y);
-    for (let j=0; j<3; j++) {
-      const r = [27,21,25][j];
-      const paint = metal(c,0,r*2,j===1);
-      c.fillStyle = paint;
-      c.fillRect(-r,-j*13-8,r*2,15);
-      oval(c,0,-j*13-8,r,11,"#24283c",ice);
-    }
-    c.translate(0,-41);
-    c.scale(1,.52);
-    oval(c,0,0,111,111,"#becaff14","#c7dbff8c",1.4);
-    c.rotate((i%2 ? -1 : 1)*t*13+i);
-    for (let j=0;j<3;j++) {
-      c.rotate(tau/3);
-      path(c,[[0,-5],[68,-14],[111,-4],[106,2],[42,9],[0,5]],"#c4cff2",1,"#8f9fc7a1");
-      c.beginPath();
-      c.arc(0,0,107,0,.64);
-      c.strokeStyle = "#fff9";
-      c.lineWidth = 4;
-      c.stroke();
-    }
-    oval(c,0,0,13,13,metal(c,0,26,true),gold);
+  function layer(r,z,h,top,edge) {
+    const corners = level => [p(-r,-r,level),p(r,-r,level),p(r,r,level),p(-r,r,level)];
+    const lo = corners(z), hi = corners(z+h);
+    path(c,[lo[1],lo[2],hi[2],hi[1]],edge,1,"#273458");
+    path(c,[lo[2],lo[3],hi[3],hi[2]],edge,1,"#414f75");
+    path(c,hi,edge,1.6,top);
   }
-  hubs.forEach((hub,i) => {
+  layer(101,0,14,"#192440",ice);
+  for (let n=-8; n<=8; n++) {
+    for (const sign of [-1,1]) {
+      path(c,[p(93*sign,n*10,15),p(110*sign,n*10,6)],gold,4);
+      path(c,[p(n*10,93*sign,15),p(n*10,110*sign,6)],gold,4);
+    }
+  }
+  layer(83,14,12,"#6576a4",ice);
+  layer(69,26,6,"#171e38",ice);
+  for (let i=-2; i<=2; i++) {
+    for (let j=-2; j<=2; j++) {
+      const block = (x,y) => p(i*24+x,j*24+y,33);
+      const lit = sin(i*.6+j*.6-t*2) > .72;
+      path(c,[block(-10,-10),block(10,-10),block(10,10),block(-10,10)],lit?gold:ice,1,lit?"#d69b56":"#485582");
+    }
+  }
+
+  for (const [x,y,pulse] of students) {
     c.save();
-    rotor(hub,i);
+    c.translate(x,y);
+    const bright = pulse > .35;
+    const edge = bright ? gold : ice;
+    if (pulse) glow(c,0,-30,60+40*pulse,gold);
+    oval(c,0,6,51,27,"#17213e","#61709b",2);
+    oval(c,0,0,51,27,"#2e395a",edge,2);
+    oval(c,0,0,42,21,"#141d33",edge);
+    // Gown, collar, head and mortarboard.
+    path(c,[[-28,3],[-25,-22],[-12,-30],[12,-30],[25,-22],[28,3],[0,12]],edge,2,bright?"#ad693d":"#576995");
+    path(c,[[-15,-28],[0,-10],[15,-28]],edge,4);
+    oval(c,0,-43,16,18,bright?"#ffdc9f":"#e1e6ff",edge);
+    path(c,[[-28,-59],[0,-70],[28,-59],[0,-48]],edge,2,"#11192e");
+    path(c,[[0,-59],[24,-55],[24,-39]],gold,2);
+    oval(c,24,-38,2.5,4,gold);
     c.restore();
-  });
-  path(c,[[-69,-26],[0,-56],[66,-28],[63,34],[22,59],[-46,32]],ice,2,metal(c,0,141,false));
-  path(c,[[-69,-26],[0,-56],[66,-28],[18,6]],ice,2,"#28314d");
-  path(c,[[-46,-26],[0,-45],[44,-27],[13,-7]],"#8192bb",2,"#111625");
-  for (let i=0;i<4;i++) path(c,[[-26+i*10,-22+i*4],[-4+i*10,-33+i*4]],ice,2);
-  for (const r of [34,29,22,17,10]) {
-    oval(c,31,47,r,r,r===34?metal(c,31,68,false):"#0d1020",r===22?gold:ice,1.5);
   }
-  glow(c,26,42,15,"#899cff");
-  oval(c,26,42,4,4,"#fff");
 }
 
-const scenes = { fab, soccer, ranking, drone };
+const scenes = { fab, soccer, ranking, alliance };
 export function drawRole(canvas, id, time) {
   const c = canvas.getContext("2d");
   if (!c) return;

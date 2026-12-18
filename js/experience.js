@@ -1,6 +1,6 @@
-import { openFilm, finishOpening, showing } from "./opening.js?v=46";
-import { chime } from "./sound.js?v=44";
-import { drawRole } from "./illustrations.js?v=44";
+import { openFilm, finishOpening, showing } from "./opening.js?v=47";
+import { chime } from "./sound.js?v=47";
+import { drawRole } from "./illustrations.js?v=47";
 
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
@@ -94,8 +94,8 @@ export function initExperience(motion) {
 
     const job = $(".entries details[open]");
     const reading = index >= 0 && job;
-    const chart = skills.getBoundingClientRect();
-    const atSkills = chart.top < innerHeight && chart.bottom > 0;
+    const slot = skills.getBoundingClientRect();
+    const atSkills = slot.top < innerHeight && slot.bottom > 0;
     const host = atSkills ? skills : !narrow.matches ? rig : reading ? job.querySelector(".role-art") : home;
     const next = atSkills ? 2 : reading ? job.dataset.art : choice;
     rig.classList.toggle("reading", index >= 0);
@@ -148,8 +148,14 @@ export function initExperience(motion) {
         if (job.open) {
           for (const other of jobs) if (other !== job) other.open = false;
           const y = summary.getBoundingClientRect().top;
-          if (narrow.matches || y < $("#nav").offsetHeight || y > innerHeight * .48) {
+          const navHeight = $("#nav").offsetHeight;
+          if (narrow.matches || y < navHeight || y > innerHeight * .48) {
             summary.scrollIntoView({ block: "start", behavior: "instant" });
+          }
+          // Collapsing a longer entry can pull the sticky illustration above the viewport.
+          if (!narrow.matches) {
+            const gap = innerHeight - $("#experience").getBoundingClientRect().bottom;
+            if (gap > 0) window.scrollBy({ top: -gap, behavior: "instant" });
           }
         }
         locate(true);
@@ -163,7 +169,7 @@ export function initExperience(motion) {
   $("#replay").onclick = $("#encore").onclick = () => {
     window.scrollTo({ top: 0, behavior: "instant" });
     $("#replay").focus({ preventScroll: true });
-    openFilm(true);
+    openFilm();
     select(0);
   };
   motion.addEventListener("change", () => {

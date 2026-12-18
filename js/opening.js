@@ -23,7 +23,7 @@ export function finishOpening(fast = true) {
   cover.dispatchEvent(new Event("openingchange"));
 }
 
-export function openFilm(replay = false) {
+export function openFilm() {
   pending = false;
   showing = true;
   clearTimeout(fade);
@@ -31,13 +31,21 @@ export function openFilm(replay = false) {
   cover.hidden = false;
   document.body.classList.add("playing");
   cover.dispatchEvent(new Event("openingchange"));
-  take.muted = !replay || document.getElementById("audio").getAttribute("aria-pressed") !== "true";
+  take.muted = document.getElementById("audio").getAttribute("aria-pressed") !== "true";
   take.volume = .75;
   if (take.error || take.networkState === take.NETWORK_NO_SOURCE) take.load();
   take.currentTime = 0;
   // Give slow starts time to buffer, but never leave a stalled cover in place.
   deadline = setTimeout(finishOpening, 8000);
-  take.play().catch(() => finishOpening());
+  take.play().catch(error => {
+    if (!showing) return;
+    // A browser can deny audible autoplay while still permitting silent video.
+    if (error.name === "NotAllowedError" && !take.muted) {
+      take.muted = true;
+      return take.play().catch(() => finishOpening());
+    }
+    finishOpening();
+  });
 }
 
 take.ontimeupdate = () => {

@@ -4,31 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Andrew Nguyen</title>
-  <meta name="description" content="Andrew Nguyen studies industrial engineering and statistics at Purdue. His work includes fab planning at Micron, soccer analytics and flight automation.">
+  <meta name="description" content="Andrew Nguyen studies industrial engineering and statistics at Purdue. His work includes fab planning at Micron and soccer analytics at Purdue.">
   <meta name="theme-color" content="#08090e">
   <meta property="og:title" content="Andrew Nguyen">
-  <meta property="og:description" content="Andrew Nguyen studies industrial engineering and statistics at Purdue. His work includes fab planning at Micron, soccer analytics and flight automation.">
+  <meta property="og:description" content="Andrew Nguyen studies industrial engineering and statistics at Purdue. His work includes fab planning at Micron and soccer analytics at Purdue.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://anguy.app">
   <meta property="og:image" content="https://anguy.app/preview.jpg?v=12">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon-clownfish.svg" type="image/svg+xml">
 
-  <link rel="stylesheet" href="css/site.css?v=45">
+  <link rel="stylesheet" href="css/site.css?v=47">
   <link rel="stylesheet" href="css/education.css?v=44">
-  <link rel="stylesheet" href="css/projects.css?v=44">
+  <link rel="stylesheet" href="css/projects.css?v=47">
   <link rel="stylesheet" href="css/skills.css?v=44">
-  <script type="module" src="js/opening.js?v=46"></script>
-  <script type="module" src="js/site.js?v=46"></script>
+  <script type="module" src="js/opening.js?v=47"></script>
+  <script type="module" src="js/site.js?v=47"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div id="opening" hidden>
-  <video preload="auto" muted playsinline aria-hidden="true" id="take" poster="img/etude/prelude.webp">
+  <video preload="auto" playsinline aria-hidden="true" id="take" poster="img/etude/prelude.webp">
     <source src="img/etude/prelude-small.mp4" media="(max-width:800px)" type="video/mp4">
     <source src="img/etude/prelude.mp4" type="video/mp4">
   </video>
-  <div class="slate"><span>Étude in Si</span><button id="bypass">Skip intro</button></div>
+  <button class="slate" id="bypass">Skip intro</button>
 </div>
 <header id="nav">
   <a class="brand" href="#top" aria-label="Andrew Nguyen, home"><img alt="" src="img/etude/mark.svg" width="49" height="35"><span>anguy.app</span></a>
@@ -41,7 +41,7 @@
       <a href="#contact">Contact</a>
   </nav>
   <div class="controls js">
-    <button id="audio" class="sound" aria-label="Sound" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="sound-label">Sound off</span></button>
+    <button id="audio" class="sound" aria-label="Sound" aria-pressed="true"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="sound-label">Sound on</span></button>
     <button id="motion" aria-label="Pause motion" title="Pause motion"><span></span></button>
     <button id="menu" aria-controls="nav-links" aria-expanded="false">Menu</button>
   </div>
@@ -124,14 +124,11 @@
             <p>Led a five-person team that built an ETL pipeline to export the top 15% of recruits for coaches to review. It saved staff 20 hours a month. Purdue Data Mine approved continued integration with the soccer program.</p>
           </div>
         </details>
-        <details name="jobs" data-art="drone">
-          <summary>Sawtooth UAV Solutions</summary>
+        <details name="jobs" data-art="alliance">
+          <summary>Semiconductor Student Alliance</summary>
           <div class="job">
-            <h3>Co-Founder and Software Lead</h3>
-            <p class="meta">Boise, ID · Dec 2022 – Aug 2024</p>
             <div class="role-art"></div>
-            <p>Built drone automation tools in C and Python for 56 first-person view (FPV) video missions. We delivered every project on time.</p>
-            <p>Managed 10 client relationships over roughly 15 months and adapted drone hardware to each job. Designed custom frames in SolidWorks as we grew the fleet to four multirotor and fixed-wing aircraft.</p>
+            <p>Fostering a sense of community within Purdue's semiconductor ecosystem and connecting students with opportunities inside the chips sector.</p>
           </div>
         </details>
       </div>
@@ -179,9 +176,19 @@
       <h2 class="section-title" id="h-projects" tabindex="-1">Projects</h2>
       <div class="showcase">
         <figure class="project-film">
+          <figcaption>Equipment checkout</figcaption>
           <canvas aria-hidden="true"></canvas>
-          <figcaption>Review demo</figcaption>
-          <button type="button" class="gate-action" aria-label="Approve gate in demo">Approve gate</button>
+          <div class="gate-panel">
+            <p role="status" aria-atomic="true"></p>
+            <div class="decisions" role="group" aria-label="Gate 2 demo decisions">
+              <button type="button" data-choice="go">Go</button>
+              <button type="button" data-choice="recycle">Recycle</button>
+              <button type="button" data-choice="hold">Hold</button>
+              <button type="button" data-choice="kill">Kill</button>
+              <button type="button" data-choice="resume" hidden>Resume review</button>
+              <button type="button" data-choice="reset" hidden>Reset demo</button>
+            </div>
+          </div>
           <button type="button" class="playback">Pause</button>
         </figure>
         <div class="project-list">
@@ -194,12 +201,6 @@
                 <a href="https://github.com/anguy22/gated-agent-workflow" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
                 <a href="gated-agent-workflow/review.html" target="_blank" rel="noopener">Sample review <span aria-hidden="true">↗</span></a>
               </nav>
-            </div>
-          </article>
-          <article>
-            <h3><button type="button" aria-expanded="false" aria-controls="flight-info">Flight automation</button></h3>
-            <div id="flight-info"><h4>Sawtooth UAV Solutions</h4>
-              <p>I wrote C and Python utilities to automate drone flights. Our team flew 56 FPV video missions and delivered every project on time.</p>
             </div>
           </article>
           <article>
@@ -220,20 +221,9 @@
   </section>
 
   <section id="skills" aria-labelledby="h-skills">
-    <div class="chart-section">
-      <div class="copy">
-       <h2 id="h-skills" tabindex="-1">Skills</h2>
-       <div class="mobile-plate"></div>
-       <p>I use Python and SQL for data analysis, JMP for experiments, and Tableau and Excel for reporting.</p>
-       <div class="demo js">
-         <h3>Control chart</h3>
-         <p>Change the last thickness reading. The control limits stay fixed at 97 and 103 nm.</p>
-         <svg id="spc" viewBox="0 0 410 134" role="img" aria-label="Illustrative control chart, fixed mean 100 nanometers, limits 97 and 103"></svg>
-         <label for="reading">Final reading <output id="nm" for="reading">102 nm</output></label>
-         <input id="reading" type="range" min="95" max="105" value="102" step="0.5">
-         <div class="feedback"><span id="finding" role="status"></span><small>Illustrative data</small></div>
-       </div>
-      </div>
+    <div class="skills-intro">
+      <h2 id="h-skills" tabindex="-1">Skills</h2>
+      <div class="mobile-plate"></div>
     </div>
     <div class="wrap skill-examples">
       <div class="skills-head">
@@ -347,10 +337,12 @@
     <h2 id="h-contact" tabindex="-1">Get in <em>touch.</em></h2>
     <a href="mailto:nguy1051@purdue.edu" class="email">nguy1051@purdue.edu</a>
     <button class="plain js" id="copy">Copy email</button>
-    <div class="socials"><a href="https://www.linkedin.com/in/andrew-nguyen-91b88327a/" rel="noreferrer">LinkedIn</a><a href="https://github.com/anguy22" rel="noreferrer">GitHub</a></div>
+    <div class="socials">
+      <a href="https://www.linkedin.com/in/andrew-nguyen-91b88327a/" rel="noreferrer">LinkedIn</a>
+      <a href="https://github.com/anguy22" rel="noreferrer">GitHub</a>
+      <button id="encore" class="js">Replay intro</button>
+    </div>
   </div>
-  <div class="signature"><h3>Étude in Si</h3><p>The opening key is B. In French solfège, that note is called <em>si</em>. On the periodic table, Si is silicon.</p>
-    <button id="encore" class="plain js">Replay the opening</button></div>
   <div class="credit"><span>© 2026 Andrew Nguyen</span><a href="#top">Back to top</a></div>
 </footer>
 </body>

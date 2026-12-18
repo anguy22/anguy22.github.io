@@ -2,9 +2,9 @@
 
 Run `./serve.ps1 -NoOpen` or `python -m http.server 8123 --bind 127.0.0.1` and open [the local site](http://localhost:8123/).
 
-## Étude in Si
+## Intro and illustrations
 
-[opening.js](js/opening.js) plays the muted intro on every page load and refresh, including direct section links. Background tabs wait until visible. Skip, scrolling, or a key press dismisses the intro. [experience.js](js/experience.js) moves the illustration between sections. The MP4s and WebP posters live in [img/etude](img/etude). The typefaces and their licenses live in [fonts/etude](fonts/etude). [sound.js](js/sound.js) plays the interface tones only after the visitor enables sound.
+[opening.js](js/opening.js) requests playback with sound on every page load and refresh, including direct section links. When a browser blocks audible autoplay, the intro plays muted. Replay uses the current sound setting. Background tabs wait until visible. Skip, scrolling, or a key press dismisses the intro. [experience.js](js/experience.js) moves the illustration between sections. The MP4s and WebP posters live in [img/etude](img/etude). The typefaces and their licenses live in [fonts/etude](fonts/etude). [sound.js](js/sound.js) plays interface tones on interaction.
 
 Edit the native disclosures in [index.html](index.html). Each employer’s `data-art` selects a drawing from [illustrations.js](js/illustrations.js). Both Micron terms share the fab layout. All diagrams use illustrative data. With reduced motion or data saving enabled, the illustrations stay still after the intro.
 
@@ -16,11 +16,11 @@ Update the degree, GPA, scholarships and certificates directly in [index.html](i
 
 Each project in the showcase corresponds to a scene in [projects.js](js/projects.js), in order. The graphics use illustrative data. Playback pauses offscreen and starts paused for reduced motion.
 
-The Gated Agent Workflow demo only changes the illustration. The sample review is a mobile-adapted copy of the plugin’s equipment checkout deck, including its two screenshots and MIT license in [gated-agent-workflow](gated-agent-workflow). Keep this example separate from real project reviews.
+The [Gated Agent Workflow demo](js/workflow.js) simulates Gate 2 of the equipment checkout example. Recycle returns the package to the builder, then a separate verifier repeats the seven tests. Go releases the current version, Hold pauses the review, and Kill stops the milestone. Three recycles trigger replanning. All decisions stay in the browser.
+
+The sample review is a mobile-adapted copy of the plugin’s equipment checkout deck, including its two screenshots and MIT license in [gated-agent-workflow](gated-agent-workflow). Keep this example separate from real project reviews.
 
 ## Skills
-
-The thickness chart in [site.js](js/site.js) uses illustrative readings and fixed limits of 97 and 103 nm. Readings exactly on either limit are within bounds.
 
 Each key in [index.html](index.html) selects a matching entry in [demos.js](js/demos.js) by its `data-skill` value. Edit its short explanation in `data-summary`. Examples use simulated data. [skills.js](js/skills.js) handles the buttons, number keys and arrow keys. Reduced motion displays the finished example immediately.
 

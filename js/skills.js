@@ -1,5 +1,5 @@
 import { createDemoPlayer } from "./demos.js?v=40";
-import { chime } from "./sound.js?v=44";
+import { chime } from "./sound.js?v=47";
 
 export function initSkills(motion) {
   const section = document.getElementById("skills");

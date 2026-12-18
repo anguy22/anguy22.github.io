@@ -1,8 +1,8 @@
-import { initProjects } from "./projects.js?v=44";
-import { initSkills } from "./skills.js?v=44";
+import { initProjects } from "./projects.js?v=47";
+import { initSkills } from "./skills.js?v=47";
 import { initChess } from "./chess.js?v=44";
-import { initExperience } from "./experience.js?v=46";
-import { chime } from "./sound.js?v=44";
+import { initExperience } from "./experience.js?v=47";
+import { chime } from "./sound.js?v=47";
 
 const $ = selector => document.querySelector(selector);
 const root = document.documentElement;
@@ -44,30 +44,6 @@ function setPaused(paused) {
 $("#motion").onclick = () => setPaused(!motion.matches);
 preference.addEventListener("change", () => setPaused(noMotion()));
 setPaused(noMotion());
-
-// The same control limits apply to every position of the slider.
-const input = $("#reading");
-function measure() {
-  const value = input.valueAsNumber;
-  const flag = Math.abs(value - 100) > 3;
-  const y = n => 66 - (n - 100) * 10;
-  const data = [99,101,100.5,98.5,99.5,101,100,101.5,99,100,99.5,value];
-  const points = data.map((n,i) => [9 + i * 31, y(n)]);
-  $("#nm").textContent = value + " nm";
-  input.setAttribute("aria-valuetext", value + " nanometers");
-  $("#finding").textContent = flag ? "Investigate this point" : "Within the limits";
-  $("#finding").classList.toggle("alert", flag);
-  $("#skills").classList.toggle("signal", flag);
-  const color = flag ? "#ffc58a" : "#c4ceff";
-  $("#spc").innerHTML = [97,100,103].map(n =>
-    `<path d="M8 ${y(n)}h350" stroke="#80849f" stroke-dasharray="${n === 100 ? "none" : "3 5"}"/>
-     <text x="366" y="${y(n)+5}" font-family="Mono" font-size="15" fill="#c7ccdb">${n}</text>`
-  ).join("") + `<polyline points="${points.join(" ")}" fill="none" stroke="${color}" stroke-width="2"/>` +
-    points.map(([x,y],i) => `<circle cx="${x}" cy="${y}" r="${i === 11 ? 5 : 3}" fill="${color}"/>`).join("");
-}
-input.oninput = measure;
-input.onchange = () => chime(Math.abs(input.valueAsNumber - 100) > 3 ? 0 : 3, true);
-measure();
 
 const copy = $("#copy");
 let reset;
