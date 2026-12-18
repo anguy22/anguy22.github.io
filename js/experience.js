@@ -1,4 +1,4 @@
-import { chime } from "./sound.js?v=33";
+import { chime } from "./sound.js?v=34";
 
 const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 const mobile = matchMedia("(max-width: 760px)");

@@ -7,3 +7,7 @@ Run `./serve.ps1 -NoOpen` or `python -m http.server 8123 --bind 127.0.0.1` and o
 Edit the five `.role` articles in [index.html](index.html). The homepage takes each card’s short label from `data-label` and its illustration from the article. Supply a 4:5 WebP at 320, 640 and 960 pixels wide. In the Micron article, each topic button corresponds to a paragraph in the same order. Optional `data-image` paths omit the `img/` prefix, size and extension.
 
 [experience.js](js/experience.js) handles scrolling, touch, keys and transitions. With reduced motion or limited space the two layouts stack. All entries remain readable without JavaScript. [sound.js](js/sound.js) synthesizes the interface tones locally after the visitor turns sound on.
+
+## Education scale
+
+Add a finished term as another `<li>` in the `.terms` list in [index.html](index.html), with the date grades posted (`data-date`) and the GPA after that term (`data-gpa`). Also update the GPA in `.academic`, which shows without JavaScript. [education.js](js/education.js) draws the four-year scale from that list. The playhead follows the scroll and stops at today's date.

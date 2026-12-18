@@ -182,6 +182,55 @@ main > section, #experience, #main { scroll-margin-top: var(--nav-h); }
 .credentials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
 .credentials > div { border-top: 1px solid var(--line-2); padding-top: 24px; }
 .credentials h3 { color: var(--ink); font: 500 14px var(--font); margin-bottom: 14px; }
+
+/* Education: the four-year scale and GPA readout, built by js/education.js. The term list stays for screen readers. */
+.terms, .scaled .academic { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.gpa { margin-left: auto; display: grid; justify-items: end; text-align: right; }
+.gpa-head { position: relative; display: inline-flex; }
+.gpa-head, .gpa-term { font: 500 clamp(12px, .98vw, 15px)/1.3 var(--font); letter-spacing: .04em; color: var(--muted); }
+/* Out of the flow, beside the label, so "GPA" stays aligned with the digits whether or not the badge shows. */
+.gpa-max { position: absolute; top: -1px; right: calc(100% + 8px); padding: 1px 5px 0; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); border: 1px solid currentColor; visibility: hidden; }
+.gpa-max.on { visibility: visible; }
+.gpa-max.falling { margin: 0; pointer-events: none; }
+.gpa-value { position: relative; display: flex; overflow: hidden; margin: 2px 0 6px; font-size: clamp(48px, 5.2vw, 86px); font-weight: 500; line-height: 1; letter-spacing: -.05em; }
+.gpa-value .slot { display: inline-grid; overflow: hidden; height: 1em; }
+.gpa-value .slot > span { grid-area: 1 / 1; color: var(--ink); }
+@supports (background-clip: text) {
+  .gpa-value .slot > span { background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+.gpa-value .shine { position: absolute; inset: 0; transform: translateX(-110%); pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, #fffffff0 50%, transparent 70%); }
+.semesters { margin: 0 0 46px; }
+.chart { --x: 0; position: relative; height: 192px; }
+.plot { position: absolute; left: 0; right: 0; top: 22px; height: 98px; }
+.steps { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; clip-path: inset(-12px calc(100% - var(--x) * 100%) -12px 0); }
+.steps path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.pt { position: absolute; width: 0; height: 0; opacity: 0; transition: opacity .25s; }
+.pt.on { opacity: 1; }
+.pt::before { content: ""; position: absolute; left: -4.5px; top: -4.5px; width: 9px; height: 9px; box-sizing: border-box; background: #fff; border: 1.5px solid var(--ink); }
+/* Labels sit up and to the left of each point, clear of the step and the playhead. */
+.pt b { position: absolute; right: 7px; bottom: 5px; font: 500 12px/1.2 var(--font); color: var(--ink); }
+.pop { position: absolute; z-index: 3; font: italic 700 clamp(17px, 1.4vw, 22px)/1 var(--sans); letter-spacing: -.02em; white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff; }
+.pop.hit { color: #d1382c; }
+.pop.heal { color: #1f8f56; }
+.spark { position: absolute; width: 5px; height: 5px; background: #1f8f56; pointer-events: none; }
+.rule { position: absolute; left: 0; right: 0; top: 120px; height: 20px; border-bottom: 1px solid #a9adb2; box-shadow: 0 1px #fff; }
+.rule i { position: absolute; bottom: 0; width: 1px; height: 6px; margin-left: -.5px; background: linear-gradient(#606369, #292d30); opacity: .58; }
+.rule i.term { height: 12px; opacity: .75; }
+.rule i.year { height: 20px; opacity: 1; }
+.rule i.summer { opacity: .25; }
+.rule i.later { opacity: .3; }
+.rule .fill { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); transform-origin: left; transform: scaleX(var(--x)); }
+.years, .ends { position: absolute; left: 0; right: 0; font: 500 12px/1.3 var(--font); letter-spacing: .04em; color: var(--muted); }
+.years { top: 150px; }
+.years span { position: absolute; transform: translateX(-50%); white-space: nowrap; transition: color .3s; }
+.years span.now { color: var(--ink); }
+.ends { top: 174px; display: flex; justify-content: space-between; font-size: 11px; opacity: .75; }
+.needle { position: absolute; top: 0; left: calc(var(--x) * 100%); height: 141px; }
+.needle .kick { position: absolute; inset: 0; }
+.needle .kick::before { content: ""; position: absolute; left: -.5px; top: 19px; bottom: 0; width: 1px; background: var(--ink); }
+.needle .kick::after { content: ""; position: absolute; left: -3.5px; bottom: -3px; width: 7px; height: 7px; background: var(--ink); }
+.needle .tag { position: absolute; left: 7px; top: 0; font: 500 12px/1.3 var(--font); letter-spacing: .04em; color: var(--ink); white-space: nowrap; }
 .contact-email { font-weight: 400; }
 #contact { background: var(--brushed); }
 #contact .text-link { color: var(--ink); text-decoration-color: #969ba1; }
@@ -253,6 +302,8 @@ body:not(.tank-active) .tank * { animation-play-state: paused; }
   .credentials { grid-template-columns: 1fr; }
   .university { flex-wrap: wrap; gap: 18px; padding-block: 0 28px; }
   .academic { text-align: left; margin: 0; }
+  .gpa { margin: 0; justify-items: start; text-align: left; }
+  .gpa-max { right: auto; left: calc(100% + 8px); }
   .credentials > div { padding-top: 16px; }
   .credentials h3 { margin-bottom: 8px; }
 }

@@ -1,7 +1,8 @@
 import { initTank } from "./tank.js?v=32";
 import { initChess } from "./chess.js?v=32";
 import { initExperience } from "./experience.js?v=34";
-import { chime } from "./sound.js?v=33";
+import { initEducation } from "./education.js?v=34";
+import { chime } from "./sound.js?v=34";
 
 const EMAIL = "nguy1051@purdue.edu";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -9,6 +10,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
 initExperience();
+initEducation();
 
 // The companion lives in Skills. Defer its canvas work until the tank is near.
 const skills = $("#skills");
@@ -74,7 +76,7 @@ if (!reduce && window.IntersectionObserver) {
       if (!entry.isIntersecting) continue;
       reveal.unobserve(entry.target);
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
-      const parts = $$(".section-title, .university, .credentials > div, .contact-email, .contact-actions", entry.target);
+      const parts = $$(".section-title, .university, .semesters, .credentials > div, .contact-email, .contact-actions", entry.target);
       parts.forEach((part, i) => part.animate([
         { opacity: 0, transform: "translateY(18px)" },
         { opacity: 1, transform: "none" }
