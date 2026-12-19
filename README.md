@@ -4,9 +4,11 @@ Run `./serve.ps1 -NoOpen` or `python -m http.server 8123 --bind 127.0.0.1` and o
 
 ## Intro and illustrations
 
-[opening.js](js/opening.js) requests playback with sound on every page load and refresh, including direct section links. When a browser blocks audible autoplay, the intro plays muted. Replay uses the current sound setting. Background tabs wait until visible. Skip, scrolling, or a key press dismisses the intro. [experience.js](js/experience.js) moves the illustration between sections. The MP4s and WebP posters live in [img/etude](img/etude). The typefaces and their licenses live in [fonts/etude](fonts/etude). [sound.js](js/sound.js) plays interface tones on interaction.
+[opening.js](js/opening.js) and [opening.css](css/opening.css) animate the Enter key when the page becomes visible. Press Enter or Space, or tap the key, to trigger it early. Skip, scrolling or Escape dismisses the intro. The click and whoosh in [enter.wav](img/etude/enter.wav) follow the sound setting and browser autoplay rules. Reduced motion and data saving skip the intro and start the illustrations paused.
 
-Edit the native disclosures in [index.html](index.html). Each employer’s `data-art` selects a drawing from [illustrations.js](js/illustrations.js). Both Micron terms share the fab layout. All diagrams use illustrative data. With reduced motion or data saving enabled, the illustrations stay still after the intro.
+[experience.js](js/experience.js) moves the illustration between sections. The reflection follows the beam in the six-second lithography loop. The videos and WebP posters live in [img/etude](img/etude). The typefaces and their licenses live in [fonts/etude](fonts/etude). [sound.js](js/sound.js) plays interface tones on interaction.
+
+Edit the native disclosures in [index.html](index.html). Each employer’s `data-art` selects a drawing from [illustrations.js](js/illustrations.js). Both Micron terms share the fab layout. All diagrams use illustrative data.
 
 ## Education
 

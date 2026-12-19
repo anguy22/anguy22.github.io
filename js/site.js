@@ -2,7 +2,7 @@ import { initProjects } from "./projects.js?v=48";
 import { initWorkflow } from "./workflow.js?v=48";
 import { initSkills } from "./skills.js?v=47";
 import { initChess } from "./chess.js?v=44";
-import { initExperience } from "./experience.js?v=47";
+import { initExperience } from "./experience.js?v=49";
 import { chime } from "./sound.js?v=47";
 
 const $ = selector => document.querySelector(selector);

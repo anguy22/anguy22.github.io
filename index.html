@@ -10,24 +10,30 @@
   <meta property="og:description" content="Andrew Nguyen studies industrial engineering and statistics at Purdue. His work includes fab planning at Micron and soccer analytics at Purdue.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://anguy.app">
-  <meta property="og:image" content="https://anguy.app/preview.jpg?v=12">
+  <meta property="og:image" content="https://anguy.app/preview.jpg?v=13">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon-clownfish.svg" type="image/svg+xml">
 
-  <link rel="stylesheet" href="css/site.css?v=47">
+  <link rel="stylesheet" href="css/site.css?v=49">
+  <link rel="stylesheet" href="css/opening.css?v=49">
   <link rel="stylesheet" href="css/education.css?v=44">
   <link rel="stylesheet" href="css/projects.css?v=48">
   <link rel="stylesheet" href="css/skills.css?v=44">
-  <script type="module" src="js/opening.js?v=47"></script>
-  <script type="module" src="js/site.js?v=48"></script>
+  <script type="module" src="js/opening.js?v=49"></script>
+  <script type="module" src="js/site.js?v=49"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div id="opening" hidden>
-  <video preload="auto" playsinline aria-hidden="true" id="take" poster="img/etude/prelude.webp">
-    <source src="img/etude/prelude-small.mp4" media="(max-width:800px)" type="video/mp4">
-    <source src="img/etude/prelude.mp4" type="video/mp4">
-  </video>
+  <audio id="strike" preload="auto" src="img/etude/enter.wav"></audio>
+  <div class="keyboard">
+    <div class="row" aria-hidden="true"><span>O</span><span>P</span><span>[</span><span>]</span><span class="slash">\</span></div>
+    <div class="row">
+      <span aria-hidden="true">L</span><span aria-hidden="true">;</span><span aria-hidden="true">'</span>
+      <button id="enter">Enter<svg aria-hidden="true" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M44 3v16H4m10-10L4 19l10 10"/></svg></button>
+    </div>
+    <div class="row" aria-hidden="true"><span>,</span><span>.</span><span>/</span><span class="shift">Shift</span></div>
+  </div>
   <button class="slate" id="bypass">Skip intro</button>
 </div>
 <header id="nav">
@@ -51,6 +57,12 @@
   <div class="rig" aria-hidden="true">
    <div class="track" aria-hidden="true">
     <svg viewBox="0 0 900 780" class="measure" fill="none">
+      <defs>
+        <!-- Key out the dark studio backdrop so the moving lens overlaps the lettering. -->
+        <filter id="cutout" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+          <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  9 11 2 0 -0.65"/>
+        </filter>
+      </defs>
       <g stroke="currentColor" stroke-width=".7">
        <circle cx="451" cy="390" r="328" stroke-dasharray="1 6" opacity=".55"/>
        <path d="M108 390h30m625 0h30M451 45v30m0 630v30M100 390H64m742 0h33M451 28v8m0 708v8" />
@@ -68,15 +80,8 @@
    </div>
   </div>
   <section id="top" aria-labelledby="name">
-    <div class="hero-copy">
-      <p class="tag"><span class="dash"></span>Purdue University</p>
-      <h1 id="name">Andrew<br> <em>Nguyen</em></h1>
-      <div class="mobile-plate"></div>
-      <div class="intro-copy">
-       <p>I study Industrial Engineering and Statistics. I want to work on cool projects with cooler tools.</p>
-       <a href="#experience" class="primary">View experience</a>
-      </div>
-    </div>
+    <h1 id="name"><span>Andrew</span> <span>Nguyen</span></h1>
+    <div class="mobile-plate" aria-hidden="true"></div>
     <div class="base js">
      <button id="replay"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3v6h6M4.2 9a8.5 8.5 0 1 1 .2 7"/></svg>Replay intro</button>
      <div class="selector" role="group" aria-label="Choose illustration">

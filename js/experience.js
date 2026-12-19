@@ -1,4 +1,4 @@
-import { openFilm, finishOpening, showing } from "./opening.js?v=47";
+import { openIntro, finishOpening, showing } from "./opening.js?v=49";
 import { chime } from "./sound.js?v=47";
 import { drawRole } from "./illustrations.js?v=47";
 
@@ -24,6 +24,49 @@ export function initExperience(motion) {
 
   let choice = 0, active, visible = false;
   let frame, last = 0, time = 0;
+  let pointerX = 0, pointerY = 0, viewX = 0, viewY = 0;
+
+  function reflection() {
+    // Match the six-second loop's projected beam contact, including the wafer tilt.
+    const video = plates[0].querySelector(".rolling");
+    const phase = (video?.currentTime || 0) * Math.PI / 3;
+    const u = Math.sin(phase), v = Math.cos(phase);
+    const roll = .265 + .048 * u;
+    const scale = glints.width * (.434 + .009 * v);
+    const x = -.09 + .235 * u;
+    const z = .065 * v * Math.sin(.425 + .043 * v);
+    const sx = 525 + scale * (x * Math.cos(roll) + z * Math.sin(roll));
+    const sy = 544.5 - scale * (x * Math.sin(roll) - z * Math.cos(roll));
+    viewX += (pointerX - viewX) * .09;
+    viewY += (pointerY - viewY) * .09;
+    const dx = 608 + viewX * 140 - sx;
+    const dy = 450 + viewY * 90 - sy;
+    const intensity = .12 + .88 * Math.exp(-Math.pow((phase - 2.7 - viewX) * 2.2, 2));
+
+    function glow(cx, cy, width, height, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(width, height);
+      const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      gradient.addColorStop(0, color);
+      gradient.addColorStop(1, "transparent");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(-1, -1, 2, 2);
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.globalAlpha = intensity;
+    ctx.globalCompositeOperation = "lighter";
+    glow(sx, sy, 285, 4, "#fff5dc");
+    glow(sx, sy, 265, 21, "#acbfff99");
+    glow(sx, sy, 180, 180, "#d0c7ffaf");
+    // Internal reflections sit along the line from the light to the viewer.
+    glow(sx + dx * 1.5, sy + dy * 1.5, 17, 17, "#ffe6ab93");
+    glow(sx + dx * 2.2, sy + dy * 2.2, 42, 42, "#97c7ff85");
+    glow(sx + dx * 3.1, sy + dy * 3.1, 98, 98, "#ac88ff69");
+    ctx.restore();
+  }
+
   function animate(ms) {
     frame = requestAnimationFrame(animate);
     if (ms - last < 32) return;
@@ -32,6 +75,7 @@ export function initExperience(motion) {
     if (typeof active === "string") drawRole(drawing, active, time);
     if (!ctx) return;
     ctx.clearRect(0, 0, 1050, 900);
+    if (active === 0) reflection();
     for (let j = 1; j < 156; j++) {
       const a = j * 3.521 + time * .036 * (1 + j % 4);
       const r = 306 + 107 * Math.sin(j * 7.306);
@@ -99,6 +143,11 @@ export function initExperience(motion) {
     const host = atSkills ? skills : !narrow.matches ? rig : reading ? job.querySelector(".role-art") : home;
     const next = atSkills ? 2 : reading ? job.dataset.art : choice;
     rig.classList.toggle("reading", index >= 0);
+    // Move the centered machine into the right column as Experience arrives.
+    if (!narrow.matches) {
+      const progress = motion.matches ? Number(index >= 0) : Math.min(1, Math.max(0, scrollY / center));
+      rig.style.setProperty("--shift", progress);
+    }
     if (track.parentElement !== host) {
       host.append(track);
       force = true;
@@ -127,8 +176,10 @@ export function initExperience(motion) {
   document.fonts.ready.then(schedule);
   window.addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse" || motion.matches || narrow.matches || !visible) return;
-    track.style.setProperty("--px", (e.clientX / innerWidth - .5) * 20 + "px");
-    track.style.setProperty("--py", (e.clientY / innerHeight - .5) * 15 + "px");
+    pointerX = e.clientX / innerWidth - .5;
+    pointerY = e.clientY / innerHeight - .5;
+    track.style.setProperty("--px", pointerX * 20 + "px");
+    track.style.setProperty("--py", pointerY * 15 + "px");
   }, { passive: true });
 
   function select(i) {
@@ -169,7 +220,7 @@ export function initExperience(motion) {
   $("#replay").onclick = $("#encore").onclick = () => {
     window.scrollTo({ top: 0, behavior: "instant" });
     $("#replay").focus({ preventScroll: true });
-    openFilm();
+    openIntro();
     select(0);
   };
   motion.addEventListener("change", () => {
@@ -178,7 +229,7 @@ export function initExperience(motion) {
       track.style.removeProperty("--px");
       track.style.removeProperty("--py");
     }
-    sync();
+    locate(true);
   });
   locate(true);
 }
