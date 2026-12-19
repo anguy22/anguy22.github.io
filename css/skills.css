@@ -2,13 +2,13 @@
 .skills-head { margin-bottom: clamp(20px, 4svh, 48px); align-items: baseline; }
 .skills-head .section-title { margin: 0; }
 .key-hint { font: 13px var(--font); color: var(--ink); }
-.key-hint kbd { display: inline-grid; place-items: center; width: 24px; height: 25px; border-radius: 5px; border: 1px solid #bdc0c3; box-shadow: 0 2px #d2d5d7; color: #181925; background: var(--white); }
+.key-hint kbd { display: inline-grid; place-items: center; width: 24px; height: 25px; border-radius: 5px; border: 1px solid var(--rule); box-shadow: 0 2px var(--rule); color: var(--white); background: var(--raised); }
 .console {
   --rim: clamp(18px, 2.5vw, 42px);
   display: grid; grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
   gap: var(--rim); padding: var(--rim);
   border: 1px solid var(--rule);
-  background: linear-gradient(125deg,#191b26,#10111a);
+  background: var(--panel);
   border-radius: 12px;
 }
 .scope {
@@ -17,14 +17,13 @@
   min-width: 0; display: flex; flex-direction: column;
   position: relative; isolation: isolate; overflow: hidden;
   border-radius: clamp(12px, 1.6vw, 24px);
-  background: #0b0c14;
+  background: var(--black);
   padding: var(--pad) var(--pad) calc(var(--pad) * .6);
-  color: #f6f7fa;
-  box-shadow: 0 -2px 2px #47494c, 0 2px 1px #ffffff28, inset 0 0 0 5px #08090a, inset 0 0 0 6px #fff2, inset 0 1px 22px #0008;
+  box-shadow: 0 1px 1px var(--rule), inset 0 0 0 1px #000, inset 0 1px 22px #0008;
 }
 .scope::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(135deg,#ffffff1f,transparent 38%,transparent 68%,#ffffff05);
+  background: linear-gradient(135deg,#b2baff10,transparent 38%);
 }
 .scope-top, .scope-foot { font: 500 clamp(11px, .92vw, 14px)/1.4 var(--font); color: #c2c5ca; }
 .scope-index { color: #ffb673; display: flex; gap: 10px; align-items: center; }
@@ -43,36 +42,35 @@
 .demo-svg, .demo-body .wave { flex: 1; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .keypad {
   display: grid; gap: clamp(4px, .6vw, 10px); grid-template: repeat(3, 1fr) / repeat(3, minmax(0,1fr));
-  padding: 6px; background: #252629; box-shadow: inset 0 3px 7px #000, 0 2px 2px #ffffff28, 0 -1px 1px #555;
+  padding: 6px; background: var(--black); box-shadow: inset 0 3px 7px #000, 0 1px 1px var(--rule);
   border-radius: clamp(12px, 1.6vw, 24px);
   height: clamp(455px, 36vw, 580px);
 }
 .keypad button {
   --radius: clamp(9px, 1.2vw, 19px);
   appearance: none; cursor: pointer; border: none; position: relative; padding: 3px 4px 9px;
-  border-radius: var(--radius); background: linear-gradient(108deg, #86898f, #b3b6bd 30%, #85898d 90%);
-  box-shadow: 0 3px 4px #000a, inset 0 1px 1px #fff; transition: transform .18s, box-shadow .18s;
+  border-radius: var(--radius); background: linear-gradient(108deg, #171927, #323548 30%, #10121c 90%);
+  box-shadow: 0 3px 4px #000a, inset 0 1px 1px #ffffff35; transition: transform .18s, box-shadow .18s;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .keycap {
   height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column;
-  position: relative; gap: clamp(6px,.85vw,14px); color: #242526; padding: 10px 2px 0;
+  position: relative; gap: clamp(6px,.85vw,14px); color: var(--white); padding: 10px 2px 0;
   border-radius: calc(var(--radius) - 2px);
-  background: linear-gradient(158deg, #fff, #eceef1 43%, #d0d2d5);
-  box-shadow: inset 0 1px 3px #fff, inset 0 -1px 2px #fff9, 0 2px 4px #25273355;
+  background: linear-gradient(145deg, #292d3d, var(--raised) 70%, #1e2130);
+  box-shadow: inset 0 1px 2px #ffffff35, inset 0 -1px 2px #090a10, 0 2px 4px #0008;
 }
 .keycap svg { width: clamp(27px, 2.55vw, 42px); }
 .key-name { font: 500 clamp(13px, 1.08vw, 18px)/1.1 var(--sans); letter-spacing: -.025em; text-wrap: balance; }
-.key-num { position: absolute; left: 10%; top: 8%; color: #626365; font: 500 clamp(10px,.85vw,14px)/1 var(--font); }
+.key-num { position: absolute; left: 10%; top: 8%; color: var(--ink); font: 500 clamp(10px,.85vw,14px)/1 var(--font); }
 .keypad button[aria-pressed="true"] {
-  background: #161819; transform: translateY(2px);
-  box-shadow: inset 0 1px 2px #72757b, 0 2px 4px #000a;
+  background: var(--black); transform: translateY(2px);
+  box-shadow: inset 0 0 0 1px #f7ce9e70;
 }
 .keypad button[aria-pressed="true"] .keycap {
-  color: white; background: linear-gradient(158deg, #52565b, #27292b 88%);
-  box-shadow: inset 0 1px 1px #9ea0a5, inset 0 -1px 2px #383a3d, 0 1px 4px black;
+  color: var(--gold); background: var(--panel);
+  box-shadow: inset 0 3px 6px #0009;
 }
-.keypad [aria-pressed="true"] .key-num { color: #d9dade; }
 .keypad [aria-pressed="true"] .keycap::before { content: ""; position: absolute; right: 10%; top: 10%; width: 6px; height: 6px; border-radius: 50%; background: #ffb360; box-shadow: 0 0 8px #ff8328; }
 .keypad button:focus-visible { outline: 3px solid #ffb45b; outline-offset: 0; z-index: 1; }
 @media (hover:hover) {

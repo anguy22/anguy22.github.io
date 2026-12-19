@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>G2 review · M2 Check out and return: gate review</title>
 <style>
-/* Gate review deck: lab report format (plain header lines, labelled sections, numbered captions, black and white) */
+/* Gate review deck with a black-on-white print layout. */
 :root { --ink:#000; --grey:#555; --light:#8a8a8a; --code:#f6f6f6; --hl:#e4e4e4; --frame:#bdbdbd; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -91,7 +91,7 @@ figure.code .more { font-size: .72em; color: var(--grey); padding: .2em .7em; fo
   .ctl, .hint { display: none; }
 }
 @media screen and (max-width: 1000px) {
-  .stage { bottom: 60px; display: block; overflow-y: auto; background: white; }
+  .stage { bottom: 60px; display: block; overflow-y: auto; }
   .slide { position: static; transform: none !important; width: auto; height: auto;
     padding: 24px 5vw; box-shadow: none; }
   .body { flex: auto; overflow: visible; overflow-wrap: anywhere; font-size: 17px !important; }
@@ -100,8 +100,19 @@ figure.code .more { font-size: .72em; color: var(--grey); padding: .2em .7em; fo
   table.grid { min-width: 460px; }
   figure.code table { font-size: 14px !important; }
   .tag, .pg, .hint { display: none; }
-  .ctl { right: 0; left: 0; bottom: 0; background: #eee; height: 60px; justify-content: center; gap: 12px; }
+  .ctl { right: 0; left: 0; bottom: 0; height: 60px; justify-content: center; gap: 12px; }
   .ctl button { min-width: 44px; min-height: 44px; border-radius: 6px; font-size: 16px; }
+}
+@media screen {
+  :root { color-scheme:dark; --ink:#f7f5f1; --grey:#c5c6d2; --light:#aeb4c9; --code:#10131e; --hl:#292d40; --frame:#424656; }
+  body, .slide, .ctl { background:#08090e; }
+  .slide { box-shadow:0 0 0 1px var(--frame); }
+  .note, .ctl, .hint, .c, .c1, .cm, .ch, .cs, .cp, .cpf { color:var(--grey); }
+  .s, .s1, .s2, .sb, .sd, .se, .si, .sx, .sa { color:#f7ce9e; }
+  .m, .mi, .mf, .mh, .mo { color:#acbde7; }
+  table.grid th, table.grid td, figure.code td.ln { border-color:var(--frame); }
+  figure.code .file, .ctl button { background:#181b29; color:var(--ink); border-color:var(--frame); }
+  .ctl button:hover { background:var(--hl); }
 }
 </style>
 </head>

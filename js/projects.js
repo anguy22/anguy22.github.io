@@ -15,17 +15,7 @@ function dot(c, x, y, r, color, ring = false) {
   }
 }
 
-function sky(c, color) {
-  const g = c.createRadialGradient(470, 137, 4, 470, 137, 490);
-  g.addColorStop(0, color);
-  g.addColorStop(.6, "#222932");
-  g.addColorStop(1, "#0c0e12");
-  c.fillStyle = g;
-  c.fillRect(0, 0, 800, 480);
-}
-
 function match(c, t) {
-  sky(c, "#47665f");
   c.translate(400,245);
   c.rotate(-.15);
   c.transform(1,0,-.26,.74,0,0);
@@ -67,7 +57,6 @@ function match(c, t) {
 }
 
 function ranking(c,t) {
-  sky(c, "#454554");
   c.lineWidth = 1.2;
   for (let i = 0; i < 60; i++) {
     const selected = i % 7 === 0;
@@ -104,6 +93,7 @@ export function initProjects(reduce) {
   const scenes = [match, ranking];
 
   function draw() {
+    c.clearRect(0, 0, canvas.width, canvas.height);
     c.save();
     c.scale(canvas.width/800, canvas.height/480);
     scenes[active](c,time);

@@ -1,4 +1,4 @@
-import { initProjects } from "./projects.js?v=48";
+import { initProjects } from "./projects.js?v=50";
 import { initWorkflow } from "./workflow.js?v=48";
 import { initSkills } from "./skills.js?v=47";
 import { initChess } from "./chess.js?v=44";

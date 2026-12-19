@@ -188,6 +188,8 @@ html.still{scroll-behavior:auto}
 }
 
 :root {
+  --panel: #0e1019;
+  --raised: #181b29;
   --font: Mono, monospace;
   --sans: Sans, Arial, sans-serif;
   --fine: var(--rule);
@@ -227,7 +229,6 @@ summary, .project-list article, .project-list article div, h2, button, input { s
   .skills-intro {
     display:flex; align-items:center; justify-content:space-between;
     padding: var(--nav-h) var(--side) 4svh;
-    background: radial-gradient(ellipse at 70% 50%,#15172d,transparent 57%);
   }
   #h-skills { margin-bottom:0; }
   #skills .mobile-plate { width:min(54vw,78svh,920px); aspect-ratio:7/6; }
